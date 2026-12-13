@@ -1301,6 +1301,9 @@
                     <button type="button" onclick="syncNowWithCloudflare()" class="px-3.5 py-2.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-[#10B981] text-xs font-black">
                         <i class="fa-solid fa-rotate ml-1"></i> مزامنة فورية الآن
                     </button>
+                    <button type="button" onclick="testOpenWorkerInNewTab()" class="px-3.5 py-2.5 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/30 text-sky-400 text-xs font-black">
+                        <i class="fa-solid fa-arrow-up-right-from-square ml-1"></i> فحص الرابط في المتصفح
+                    </button>
                     <button type="button" onclick="clearCloudflareWorkerConfig()" class="px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-extrabold">
                         مسح الإعدادات
                     </button>
@@ -1752,17 +1755,18 @@
     <!-- ===================================================================== -->
     <script>
         // ضع رابط Cloudflare Worker الخاص بك هنا ليعمل تلقائياً على جميع الهواتف والأجهزة دون إعداد يدوي:
-        const EMBEDDED_CF_WORKER_URL = "https://wispy-cell-beaa.shamsi-pro1.workers.dev/";
+        const EMBEDDED_CF_WORKER_URL = "";
         const EMBEDDED_CF_API_TOKEN = "";
 
         function resolveCloudflareConfig() {
+            const cleanUrl = (raw) => String(raw || '').trim().replace(/^['"]+|['"]+$/g, '').replace(/\/+$/, '');
             if (EMBEDDED_CF_WORKER_URL) {
-                return { url: EMBEDDED_CF_WORKER_URL.replace(/\/+$/, ''), token: EMBEDDED_CF_API_TOKEN || '' };
+                return { url: cleanUrl(EMBEDDED_CF_WORKER_URL), token: String(EMBEDDED_CF_API_TOKEN || '').trim() };
             }
             try {
                 const saved = JSON.parse(localStorage.getItem('shamsi_cf_worker_config_v1') || 'null');
                 if (saved && saved.url) {
-                    return { url: String(saved.url).replace(/\/+$/, ''), token: saved.token || '' };
+                    return { url: cleanUrl(saved.url), token: String(saved.token || '').trim() };
                 }
             } catch (e) {}
             return null;
@@ -1804,7 +1808,10 @@
                 if (cfg.token) headers['Authorization'] = `Bearer ${cfg.token}`;
 
                 const res = await fetch(cfg.url, { method: 'GET', headers });
-                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                if (!res.ok) {
+                    const errText = await res.text().catch(() => '');
+                    throw new Error(`HTTP ${res.status}${errText ? ': ' + errText.slice(0, 60) : ''}`);
+                }
                 const data = await res.json();
 
                 if (data && data.ok && data.tables && window.appState) {
@@ -1841,8 +1848,24 @@
                 setCloudStatusUI('online', 'متصل بـ Cloudflare D1');
                 return true;
             } catch (err) {
-                console.error('Cloudflare D1 pull error:', err);
-                setCloudStatusUI('offline', 'تعذر الاتصال بـ Worker');
+                const msg = String(err?.message || '');
+                const isSandboxBlob = window.location.protocol === 'blob:' || window.location.hostname.includes('scf.usercontent.goog');
+                let reason = `تعذر الاتصال (${msg || 'Network/CORS'})`;
+
+                if (msg.includes('Failed to fetch') && isSandboxBlob) {
+                    reason = 'محجوب داخل المعاينة المؤقتة (يعمل عند رفعه على موقعك في Cloudflare)';
+                    console.info('Cloudflare D1 Info: Sandbox preview blocks external worker fetch; will connect normally when hosted on your Cloudflare domain.');
+                } else if (msg.includes('Failed to fetch')) {
+                    reason = 'تعذر الوصول للرابط (تحقق من صحة الرابط أو عدم حجب workers.dev في شبكتك)';
+                    console.warn('Cloudflare D1 fetch warning:', msg);
+                } else if (msg.includes('401')) {
+                    reason = 'خطأ 401: مفتاح الحماية Token غير مطابق';
+                } else if (msg.includes('404')) {
+                    reason = 'خطأ 404: رابط Worker غير صحيح';
+                } else if (msg.includes('500') || msg.includes('1101')) {
+                    reason = 'خطأ 500/1101: تأكد من ربط DB في Worker وجدول D1';
+                }
+                setCloudStatusUI('offline', reason);
                 return false;
             } finally {
                 _cfSyncInProgress = false;
@@ -4474,6 +4497,15 @@
             localStorage.setItem('shamsi_cf_worker_config_v1', JSON.stringify({ url, token }));
             showToast('تم حفظ رابط Worker! جاري الاتصال بـ Cloudflare D1...');
             initCloudflareD1Sync();
+        }
+
+        function testOpenWorkerInNewTab() {
+            const url = (document.getElementById('cfWorkerUrlInput')?.value || EMBEDDED_CF_WORKER_URL || '').trim();
+            if (!url || !url.startsWith('http')) {
+                showToast('أدخل رابط Worker في الحقل أولاً ثم اضغط فحص');
+                return;
+            }
+            window.open(url, '_blank', 'noopener');
         }
 
         async function syncNowWithCloudflare() {
