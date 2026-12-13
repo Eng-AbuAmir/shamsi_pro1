@@ -2,8 +2,17 @@
 <html lang="ar" dir="rtl" class="dark">
 <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
     <title>شمسي برو | Shamsi Pro - منصة الطاقة الشمسية والهندسة</title>
+
+    <!-- PWA & Mobile App Meta Tags -->
+    <meta name="theme-color" content="#0F172A" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="شمسي برو" />
+    <link rel="manifest" id="pwaManifestLink" />
+    <link rel="apple-touch-icon" id="appleTouchIconLink" />
 
     <!-- Google Font: Cairo -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -107,16 +116,20 @@
             </div>
 
             <!-- Role Type Tabs -->
-            <div class="grid grid-cols-3 gap-2 bg-slate-900 p-1.5 rounded-2xl border border-slate-800">
-                <button type="button" id="loginTabCitizen" onclick="selectLoginTab('citizen')" class="py-2.5 px-2 rounded-xl text-xs font-black bg-[#F59E0B] text-[#0F172A] transition flex flex-col items-center gap-1">
+            <div class="grid grid-cols-4 gap-1.5 bg-slate-900 p-1.5 rounded-2xl border border-slate-800">
+                <button type="button" id="loginTabCitizen" onclick="selectLoginTab('citizen')" class="py-2.5 px-1.5 rounded-xl text-[11px] font-black bg-[#F59E0B] text-[#0F172A] transition flex flex-col items-center gap-1">
                     <i class="fa-solid fa-user text-sm"></i>
-                    <span>مستخدم (مجاني)</span>
+                    <span>مستخدم</span>
                 </button>
-                <button type="button" id="loginTabSubscriber" onclick="selectLoginTab('subscriber')" class="py-2.5 px-2 rounded-xl text-xs font-extrabold text-slate-400 hover:text-white transition flex flex-col items-center gap-1">
+                <button type="button" id="loginTabSubscriber" onclick="selectLoginTab('subscriber')" class="py-2.5 px-1.5 rounded-xl text-[11px] font-extrabold text-slate-400 hover:text-white transition flex flex-col items-center gap-1">
                     <i class="fa-solid fa-crown text-sm"></i>
-                    <span>مشترك PRO / محل أو ورشة</span>
+                    <span>دخول مشترك</span>
                 </button>
-                <button type="button" id="loginTabAdmin" onclick="selectLoginTab('admin')" class="py-2.5 px-2 rounded-xl text-xs font-extrabold text-slate-400 hover:text-white transition flex flex-col items-center gap-1">
+                <button type="button" id="loginTabRegister" onclick="selectLoginTab('register')" class="py-2.5 px-1.5 rounded-xl text-[11px] font-extrabold text-slate-400 hover:text-white transition flex flex-col items-center gap-1">
+                    <i class="fa-solid fa-user-plus text-sm text-[#10B981]"></i>
+                    <span>تسجيل جديد</span>
+                </button>
+                <button type="button" id="loginTabAdmin" onclick="selectLoginTab('admin')" class="py-2.5 px-1.5 rounded-xl text-[11px] font-extrabold text-slate-400 hover:text-white transition flex flex-col items-center gap-1">
                     <i class="fa-solid fa-shield-halved text-sm"></i>
                     <span>مدير</span>
                 </button>
@@ -178,23 +191,100 @@
                         تجربة فورية
                     </button>
                 </div>
+                <div class="text-center pt-1">
+                    <button type="button" onclick="selectLoginTab('register')" class="text-[11px] font-bold text-slate-400 hover:text-[#F59E0B] transition">
+                        ليس لديك كود اشتراك؟ <span class="underline text-[#10B981]">سجّل حساب مهندس أو ورشة الآن</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 2.5 Self Registration Panel (Subscribers & Workshops) -->
+            <div id="loginPanelRegister" class="hidden space-y-3 bg-slate-900/70 border border-slate-800 rounded-2xl p-4">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-black text-[#10B981]"><i class="fa-solid fa-user-plus ml-1"></i> طلب اشتراك جديد (مهندس / ورشة)</span>
+                    <span id="regPackagePriceTag" class="text-[11px] font-black text-[#F59E0B] en-digits">$15 / شهرياً</span>
+                </div>
+
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-400 mb-1">اختر نوع الحساب</label>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button type="button" id="regTypeProBtn" onclick="selectRegistrationType('pro')" class="py-2 px-3 rounded-xl border-2 border-[#F59E0B] bg-[#F59E0B]/15 text-[#F59E0B] text-xs font-black transition">
+                            <i class="fa-solid fa-helmet-safety ml-1"></i> مهندس PRO
+                        </button>
+                        <button type="button" id="regTypeShopBtn" onclick="selectRegistrationType('shop')" class="py-2 px-3 rounded-xl border border-slate-700 bg-slate-950 text-slate-300 text-xs font-extrabold transition">
+                            <i class="fa-solid fa-store ml-1"></i> صاحب محل / ورشة
+                        </button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <div>
+                        <label class="block text-[10px] font-bold text-slate-400 mb-1">الاسم الكامل *</label>
+                        <input type="text" id="regFullName" placeholder="الاسم الكامل" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-white text-xs font-bold focus:border-[#10B981] outline-none" />
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold text-slate-400 mb-1">رقم الهاتف / واتساب *</label>
+                        <input type="text" dir="ltr" id="regPhone" placeholder="777123456" oninput="this.value=toEnDigits(this.value)" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-white text-xs font-bold text-right en-digits focus:border-[#10B981] outline-none" />
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <div>
+                        <label class="block text-[10px] font-bold text-slate-400 mb-1">المدينة *</label>
+                        <input type="text" id="regCity" placeholder="مثلاً: صنعاء، عدن، تعز" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-white text-xs font-bold focus:border-[#10B981] outline-none" />
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold text-slate-400 mb-1">رقم حوالة الدفع / ملاحظة</label>
+                        <input type="text" id="regPaymentRef" placeholder="اختياري (لتسريع التفعيل)" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-white text-xs font-bold focus:border-[#10B981] outline-none" />
+                    </div>
+                </div>
+
+                <!-- Extra Workshop Fields (Shown when 'shop' is selected) -->
+                <div id="regWorkshopFields" class="hidden space-y-2 pt-1 border-t border-slate-800">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-400 mb-1">اسم المحل أو الورشة *</label>
+                            <input type="text" id="regShopName" placeholder="اسم المحل / الورشة" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-white text-xs font-bold focus:border-[#10B981] outline-none" />
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-400 mb-1">التخصص</label>
+                            <input type="text" id="regShopSpecialty" placeholder="صيانة إنفرترات / بيع وتركيب" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-white text-xs font-bold focus:border-[#10B981] outline-none" />
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold text-slate-400 mb-1">عنوان المحل / الورشة</label>
+                        <input type="text" id="regShopAddress" placeholder="الشارع / الحي / أقرب معلم" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-white text-xs font-bold focus:border-[#10B981] outline-none" />
+                    </div>
+                </div>
+
+                <!-- Generated Registration Receipt Box -->
+                <div id="regSuccessReceipt" class="hidden p-3 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-xs space-y-1.5">
+                    <strong class="text-[#10B981] block"><i class="fa-solid fa-circle-check ml-1"></i> تم تسجيل طلبك بنجاح!</strong>
+                    <p class="text-[11px] text-slate-300">كود الاشتراك الخاص بك: <strong id="regGeneratedCode" class="text-[#F59E0B] en-digits select-all">PRO-0000</strong> (الحالة: بانتظار التفعيل من الإدارة).</p>
+                </div>
+
+                <button type="button" onclick="submitNewRegistration()" class="w-full py-3 rounded-xl bg-[#10B981] hover:bg-emerald-400 text-[#0F172A] font-black text-xs shadow-lg shadow-emerald-500/20 transition flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-paper-plane"></i>
+                    <span>إرسال طلب التسجيل وتوليد كود الدخول</span>
+                </button>
             </div>
 
             <!-- 3. Admin Panel -->
             <div id="loginPanelAdmin" class="hidden space-y-3.5 bg-slate-900/70 border border-slate-800 rounded-2xl p-4">
-                <div class="flex items-center justify-between">
-                    <span class="text-xs font-black text-rose-400"><i class="fa-solid fa-lock ml-1"></i> بوابة إدارة النظام</span>
-                    <span class="text-[10px] text-slate-400 en-digits">الرمز التجريبي: 1234</span>
+                <div class="flex items-center gap-2.5 text-rose-400 text-xs font-black">
+                    <i class="fa-solid fa-shield-halved text-base"></i>
+                    <span>دخول مدير النظام (Admin Control)</span>
                 </div>
                 <div>
-                    <label class="block text-[11px] font-bold text-slate-400 mb-1">رمز مرور المدير</label>
-                    <input type="password" dir="ltr" id="adminPassInput" placeholder="••••" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-white text-xs font-black text-center en-digits focus:border-rose-500 outline-none" />
+                    <label class="block text-[11px] font-bold text-slate-400 mb-1">رمز مرور الإدارة</label>
+                    <input type="password" dir="ltr" id="adminPassInput" placeholder="••••" onkeydown="if(event.key==='Enter') submitAdminLogin()" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-white text-xs font-black text-right en-digits focus:border-rose-500 outline-none" />
+                    <span class="block text-[10px] text-slate-400 mt-1 en-digits">الرمز التجريبي: 1234</span>
                 </div>
                 <div class="flex gap-2">
                     <button type="button" onclick="submitAdminLogin()" class="flex-1 py-3 rounded-xl bg-rose-500 hover:bg-rose-400 text-white font-black text-xs transition">
                         دخول لوحة الإدارة
                     </button>
-                    <button type="button" onclick="quickDemoAdmin()" class="px-3.5 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-rose-300 font-extrabold text-[11px] border border-slate-700 transition">
+                    <button type="button" onclick="quickDemoAdmin()" class="px-3.5 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-extrabold text-[11px] border border-slate-700 transition">
                         دخول تجريبي
                     </button>
                 </div>
@@ -203,117 +293,126 @@
     </div>
 
     <!-- ===================================================================== -->
-    <!-- TOP HEADER & INLINE ROLE SWITCHER                                     -->
+    <!-- TOP HEADER & DESKTOP NAVIGATION BAR                                   -->
     <!-- ===================================================================== -->
     <header class="sticky top-0 z-40 bg-[#0F172A]/95 backdrop-blur-md text-white border-b border-slate-800 shadow-lg no-print">
-        <div class="max-w-7xl mx-auto px-3 sm:px-4 h-16 flex items-center justify-between gap-2">
-            <!-- Brand + Role Badge underneath -->
+        <div class="max-w-7xl mx-auto px-3 sm:px-4 py-2.5 flex items-center justify-between gap-2">
+            <!-- Brand Logo & Current Role Badge -->
             <div class="flex items-center gap-2.5 cursor-pointer" onclick="switchTab('home')">
-                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#F59E0B] to-amber-600 flex items-center justify-center text-[#0F172A] text-lg font-black shadow-md shadow-amber-500/20 shrink-0">
+                <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-[#F59E0B] to-amber-600 flex items-center justify-center text-[#0F172A] text-base sm:text-lg font-black shadow-md">
                     <i class="fa-solid fa-solar-panel"></i>
                 </div>
-                <div class="flex flex-col items-start justify-center">
-                    <span class="font-black text-base sm:text-lg tracking-tight leading-none">شمسي <span class="text-[#F59E0B]">برو</span></span>
-                    <span id="headerRoleBadge" class="mt-1 px-2 py-0.5 rounded-md text-[10px] font-extrabold leading-none border bg-slate-800/90 text-slate-300 border-slate-700">مستخدم (مجاني)</span>
+                <div>
+                    <div class="flex items-center gap-1.5">
+                        <span class="font-black text-sm sm:text-base tracking-tight">شمسي <span class="text-[#F59E0B]">برو</span></span>
+                        <span id="headerRoleBadge" class="px-2 py-0.5 rounded-md text-[10px] font-extrabold leading-none border bg-slate-800/90 text-slate-300 border-slate-700">مستخدم (مجاني)</span>
+                    </div>
+                    <div class="flex items-center gap-2 mt-0.5">
+                        <span class="text-[10px] text-slate-400">منصة الطاقة الشمسية والهندسة</span>
+                        <span id="cloudSyncStatusBadge" class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-slate-800/90 border border-slate-700 text-[9px] font-bold text-amber-400">
+                            <span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span> جاري الربط السحابي...
+                        </span>
+                    </div>
                 </div>
             </div>
 
-            <!-- Right Controls -->
-            <div class="flex items-center gap-2">
-                <!-- Logout Button (Returns to Login Screen) -->
-                <button type="button" onclick="openAuthLoginScreen()" class="h-9 px-3 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-400 text-xs font-extrabold flex items-center gap-2 transition active:scale-95">
-                    <i class="fa-solid fa-right-from-bracket"></i>
-                    <span>خروج</span>
-                </button>
-
-                <!-- Theme Toggle -->
-                <button type="button" onclick="toggleDarkMode()" aria-label="تبديل المظهر" class="w-9 h-9 rounded-xl bg-slate-800/95 hover:bg-slate-800 border border-slate-700 flex items-center justify-center text-white transition active:scale-95">
-                    <i id="themeIcon" class="fa-solid fa-sun text-sm text-[#F59E0B]"></i>
-                </button>
-            </div>
-        </div>
-
-        <!-- Desktop Top Navigation Bar -->
-        <div class="hidden md:block border-t border-slate-800/80 bg-slate-900/60">
-            <div class="max-w-7xl mx-auto px-4 py-1.5 flex items-center gap-1.5 overflow-x-auto">
-                <button type="button" data-tab="home" onclick="switchTab('home')" class="desktop-nav-btn px-4 py-2 rounded-xl text-xs font-extrabold flex items-center gap-2 transition">
+            <!-- Desktop Navigation Links -->
+            <nav class="hidden md:flex items-center gap-1 bg-slate-900/90 p-1 rounded-2xl border border-slate-800">
+                <button type="button" data-tab="home" onclick="switchTab('home')" class="desktop-nav-btn px-4 py-2 rounded-xl text-xs font-black bg-[#F59E0B] text-[#0F172A] flex items-center gap-2 transition">
                     <i class="fa-solid fa-house"></i> الرئيسية
                 </button>
-                <button type="button" data-tab="calculator" onclick="switchTab('calculator')" class="desktop-nav-btn px-4 py-2 rounded-xl text-xs font-extrabold flex items-center gap-2 transition">
-                    <i class="fa-solid fa-calculator"></i> حاسبة الاستهلاك
+                <button type="button" data-tab="calculator" onclick="switchTab('calculator')" class="desktop-nav-btn px-4 py-2 rounded-xl text-xs font-extrabold text-slate-300 hover:bg-slate-800 flex items-center gap-2 transition">
+                    <i class="fa-solid fa-calculator"></i> الحاسبة
                 </button>
-                <button type="button" data-tab="design" onclick="switchTab('design')" class="desktop-nav-btn px-4 py-2 rounded-xl text-xs font-extrabold flex items-center gap-2 transition">
-                    <i class="fa-solid fa-compass-drafting"></i> مصمم المنظومات PRO
+                <button type="button" data-tab="design" onclick="switchTab('design')" class="desktop-nav-btn px-4 py-2 rounded-xl text-xs font-extrabold text-slate-300 hover:bg-slate-800 flex items-center gap-2 transition">
+                    <i class="fa-solid fa-compass-drafting"></i> التصميم PRO
                 </button>
-                <button type="button" data-tab="faults" onclick="switchTab('faults')" class="desktop-nav-btn px-4 py-2 rounded-xl text-xs font-extrabold flex items-center gap-2 transition">
-                    <i class="fa-solid fa-triangle-exclamation"></i> موسوعة الأعطال
+                <button type="button" data-tab="faults" onclick="switchTab('faults')" class="desktop-nav-btn px-4 py-2 rounded-xl text-xs font-extrabold text-slate-300 hover:bg-slate-800 flex items-center gap-2 transition">
+                    <i class="fa-solid fa-triangle-exclamation"></i> الأعطال
                 </button>
-                <button type="button" data-tab="directory" onclick="switchTab('directory')" class="desktop-nav-btn px-4 py-2 rounded-xl text-xs font-extrabold flex items-center gap-2 transition">
-                    <i class="fa-solid fa-store"></i> دليل الورش والمحلات
+                <button type="button" data-tab="directory" onclick="switchTab('directory')" class="desktop-nav-btn px-4 py-2 rounded-xl text-xs font-extrabold text-slate-300 hover:bg-slate-800 flex items-center gap-2 transition">
+                    <i class="fa-solid fa-store"></i> الدليل
                 </button>
-                <button type="button" id="adminPackagesDesktopBtn" data-tab="packages" onclick="switchTab('packages')" style="display: none;" class="hidden desktop-nav-btn px-4 py-2 rounded-xl text-xs font-extrabold items-center gap-2 transition">
-                    <i class="fa-solid fa-sliders"></i> إعدادات الباقات
+                <button type="button" id="adminPackagesDesktopBtn" data-tab="packages" onclick="switchTab('packages')" style="display: none;" class="hidden desktop-nav-btn px-3 py-2 rounded-xl text-xs font-extrabold text-slate-300 hover:bg-slate-800 items-center gap-1.5 transition">
+                    <i class="fa-solid fa-sliders"></i> الباقات
                 </button>
-                <button type="button" id="adminDesktopBtn" data-tab="admin" onclick="switchTab('admin')" style="display: none;" class="hidden desktop-nav-btn px-4 py-2 rounded-xl text-xs font-extrabold items-center gap-2 transition">
-                    <i class="fa-solid fa-gears"></i> لوحة الإدارة
+                <button type="button" id="adminUsersDesktopBtn" data-tab="users" onclick="switchTab('users')" style="display: none;" class="hidden desktop-nav-btn px-3 py-2 rounded-xl text-xs font-extrabold text-slate-300 hover:bg-slate-800 items-center gap-1.5 transition">
+                    <i class="fa-solid fa-users-gear"></i> المستخدمون
+                </button>
+                <button type="button" id="adminDesktopBtn" data-tab="admin" onclick="switchTab('admin')" style="display: none;" class="hidden desktop-nav-btn px-3 py-2 rounded-xl text-xs font-extrabold text-slate-300 hover:bg-slate-800 items-center gap-1.5 transition">
+                    <i class="fa-solid fa-gears"></i> الإدارة
+                </button>
+            </nav>
+
+            <!-- Right Header Actions -->
+            <div class="flex items-center gap-1.5 sm:gap-2">
+                <button type="button" onclick="handleInstallAppClick()" title="تثبيت التطبيق على الهاتف" class="px-2.5 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-[#10B981] text-xs font-black flex items-center gap-1.5 transition">
+                    <i class="fa-solid fa-mobile-screen-button"></i>
+                    <span class="hidden sm:inline">تثبيت التطبيق</span>
+                </button>
+                <button type="button" onclick="toggleDarkMode()" title="تبديل المظهر" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 flex items-center justify-center transition">
+                    <i id="themeIcon" class="fa-solid fa-sun text-sm text-[#F59E0B]"></i>
+                </button>
+                <button type="button" onclick="logoutCurrentSession()" title="تسجيل الخروج" class="px-3 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-400 text-xs font-black flex items-center gap-1.5 transition">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                    <span>خروج</span>
                 </button>
             </div>
         </div>
     </header>
 
     <!-- ===================================================================== -->
-    <!-- MAIN APPLICATION CONTAINER                                            -->
+    <!-- MAIN CONTENT CONTAINER                                                -->
     <!-- ===================================================================== -->
-    <main class="max-w-7xl mx-auto px-3 sm:px-4 pt-4 sm:pt-6 space-y-5">
+    <main class="max-w-7xl mx-auto px-3 sm:px-4 pt-4 sm:pt-6 space-y-6">
 
         <!-- ================================================================= -->
         <!-- SECTION 0: الشاشة الرئيسية (HOME DASHBOARD)                       -->
         <!-- ================================================================= -->
-        <section id="view-home" class="app-view space-y-5">
-            <!-- Hero Status Card -->
-            <div class="bg-gradient-to-bl from-[#0F172A] via-slate-900 to-slate-950 text-white rounded-3xl p-5 sm:p-7 border border-slate-800 shadow-xl relative overflow-hidden">
-                <div class="absolute -left-16 -bottom-16 w-56 h-56 bg-[#F59E0B]/10 rounded-full blur-2xl pointer-events-none"></div>
-                <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
-                    <div class="space-y-2 max-w-xl">
-                        <span id="welcomeUserPill" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#F59E0B]/15 border border-[#F59E0B]/30 text-[#F59E0B] text-[11px] font-extrabold">
-                            <i class="fa-solid fa-bolt"></i> المساعد الهندسي الذكي للطاقة الشمسية
+        <section id="view-home" class="app-view space-y-5 sm:space-y-6">
+            <!-- Hero Banner & Live Calculator Snapshot -->
+            <div class="bg-gradient-to-br from-[#0F172A] via-slate-900 to-slate-950 text-white rounded-3xl p-5 sm:p-7 border border-slate-800 shadow-2xl grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+                <div class="lg:col-span-7 space-y-3.5">
+                    <span id="welcomeUserPill" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#F59E0B]/15 border border-[#F59E0B]/30 text-[#F59E0B] text-xs font-black">
+                        <i class="fa-solid fa-bolt"></i> أهلاً بك في شمسي برو
+                    </span>
+                    <h1 class="text-xl sm:text-3xl font-black leading-tight">
+                        منصتك الهندسية الذكية لحساب <span class="text-[#F59E0B]">الطاقة الشمسية</span> وصيانة الإنفرترات
+                    </h1>
+                    <p class="text-xs sm:text-sm text-slate-300 leading-relaxed max-w-2xl">
+                        احسب وقت تشغيل بطارياتك بدقة، صمّم منظومتك الشمسية المتكاملة، وأصدر عروض أسعار احترافية، مع موسوعة فورية لأكواد الأعطال ودليل الورش المعتمدة.
+                    </p>
+                    <div class="flex flex-wrap items-center gap-2.5 pt-1">
+                        <button type="button" onclick="switchTab('calculator')" class="px-5 py-2.5 rounded-xl bg-[#F59E0B] hover:bg-amber-400 text-[#0F172A] font-black text-xs shadow-lg shadow-amber-500/20 transition flex items-center gap-2">
+                            <i class="fa-solid fa-calculator"></i> ابدأ حساب البطاريات
+                        </button>
+                        <button type="button" onclick="switchTab('design')" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-extrabold text-xs border border-slate-700 transition flex items-center gap-2">
+                            <i class="fa-solid fa-compass-drafting text-sky-400"></i> مصمم المنظومات PRO
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Live Summary Snapshot Card -->
+                <div class="lg:col-span-5 bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3.5">
+                    <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
+                        <span class="text-xs font-extrabold text-slate-300 flex items-center gap-1.5">
+                            <i class="fa-solid fa-gauge-high text-[#10B981]"></i> ملخص الحاسبة النشطة
                         </span>
-                        <h1 class="text-xl sm:text-3xl font-black leading-tight">
-                            صمّم منظومتك، احسب وقت التشغيل، وشخّص الأعطال بدقة
-                        </h1>
-                        <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
-                            منصة متكاملة للمواطنين والمهندسين وأصحاب الورش لحساب سعة البطاريات، تحجيم الألواح والإنفرترات، وإصدار عروض أسعار احترافية.
-                        </p>
-                        <div class="flex flex-wrap items-center gap-2.5 pt-2">
-                            <button type="button" onclick="switchTab('calculator')" class="px-4 py-2.5 rounded-xl bg-[#F59E0B] hover:bg-amber-400 text-[#0F172A] text-xs font-black shadow-lg shadow-amber-500/20 transition flex items-center gap-2">
-                                <i class="fa-solid fa-calculator"></i> حاسبة التشغيل
-                            </button>
-                            <button type="button" onclick="switchTab('design')" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white text-xs font-extrabold transition flex items-center gap-2">
-                                <i class="fa-solid fa-compass-drafting text-[#10B981]"></i> تصميم منظومة جديدة
-                            </button>
+                        <span id="dashHomeStatusPill" class="px-2.5 py-0.5 rounded-full bg-[#10B981]/20 text-[#10B981] text-[10px] font-black">آمن Safe</span>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div class="p-3 rounded-xl bg-slate-950/80 border border-slate-800">
+                            <span class="text-[10px] text-slate-400 block">وقت التشغيل المقدر</span>
+                            <strong id="dashHomeRuntime" class="text-sm sm:text-base font-black text-[#10B981] mt-0.5 block">8 س و 20 د</strong>
+                        </div>
+                        <div class="p-3 rounded-xl bg-slate-950/80 border border-slate-800">
+                            <span class="text-[10px] text-slate-400 block">إجمالي الأحمال</span>
+                            <strong id="dashHomeWatts" class="text-sm sm:text-base font-black text-[#F59E0B] mt-0.5 block en-digits">325 W</strong>
                         </div>
                     </div>
-
-                    <!-- Live Battery Snapshot Widget -->
-                    <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-5 lg:w-80 shrink-0 space-y-3">
-                        <div class="flex items-center justify-between">
-                            <span class="text-xs font-extrabold text-slate-400">ملخص الحاسبة النشط</span>
-                            <span id="dashHomeStatusPill" class="px-2 py-0.5 rounded-full bg-[#10B981]/20 text-[#10B981] font-extrabold text-[11px]">آمن Safe</span>
-                        </div>
-                        <div class="flex items-baseline justify-between border-b border-slate-800 pb-3">
-                            <div>
-                                <span class="text-[10px] text-slate-400 block">وقت التشغيل المقدر</span>
-                                <strong id="dashHomeRuntime" class="text-lg sm:text-xl font-black text-[#F59E0B]">8 س و 20 د</strong>
-                            </div>
-                            <div class="text-left">
-                                <span class="text-[10px] text-slate-400 block">إجمالي الأحمال</span>
-                                <strong id="dashHomeWatts" class="text-base font-black text-white en-digits">325 W</strong>
-                            </div>
-                        </div>
-                        <div class="flex items-center justify-between text-[11px] text-slate-400">
-                            <span>رصيد البحث المجاني اليوم:</span>
-                            <strong id="dailySearchRemainingBadge" class="text-white en-digits">3 / 3</strong>
-                        </div>
+                    <div class="flex items-center justify-between text-[11px] text-slate-400 pt-1">
+                        <span>رصيد البحث المجاني للأعطال اليوم:</span>
+                        <strong id="dailySearchRemainingBadge" class="text-sky-400 font-black en-digits">3 / 3</strong>
                     </div>
                 </div>
             </div>
@@ -1035,75 +1134,146 @@
         </section>
 
         <!-- ================================================================= -->
-        <!-- SECTION 6: لوحة تحكم مدير النظام (ADMIN DASHBOARD)                -->
+        <!-- SECTION 5.5: إدارة المستخدمين والصلاحيات (USERS & PERMISSIONS)    -->
         <!-- ================================================================= -->
-        <section id="view-admin" class="app-view hidden space-y-4">
-            <div class="bg-[#0F172A] text-white rounded-3xl p-5 sm:p-6 border border-slate-800 shadow-xl space-y-4">
-                <div class="flex flex-wrap items-center justify-between gap-2">
+        <section id="view-users" class="app-view hidden space-y-4">
+            <div class="bg-white dark:bg-[#0F172A] rounded-2xl sm:rounded-3xl p-4 sm:p-6 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-4">
                     <div>
-                        <span class="text-[11px] font-extrabold text-rose-400 block">مركز التحكم الشامل</span>
+                        <span class="text-[11px] font-extrabold text-sky-400 block">قاعدة بيانات الحسابات والصلاحيات</span>
+                        <h2 class="text-lg sm:text-xl font-black text-slate-900 dark:text-white">إدارة المستخدمين وتحديد الصلاحيات</h2>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button type="button" onclick="openUserEditorModal()" class="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-[#0F172A] text-xs font-black shadow-md transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-user-plus"></i> إضافة مستخدم جديد
+                        </button>
+                        <button type="button" onclick="exportRelationalDatabaseJson()" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-extrabold transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-database text-[#10B981]"></i> تصدير قاعدة البيانات
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Users Summary Stats -->
+                <div id="usersSummaryStatsBar" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-center"></div>
+
+                <!-- Pending Registrations Alert Banner -->
+                <div id="pendingRegistrationsBanner" class="hidden p-3.5 rounded-2xl bg-amber-500/15 border border-amber-500/40 flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <div class="flex items-center gap-2">
+                        <i class="fa-solid fa-bell text-[#F59E0B] animate-bounce"></i>
+                        <span id="pendingRegistrationsText" class="font-black text-slate-900 dark:text-amber-200">يوجد طلبات تسجيل جديدة بانتظار التفعيل!</span>
+                    </div>
+                    <button type="button" onclick="filterPendingUsersOnly()" class="px-3 py-1.5 rounded-xl bg-[#F59E0B] text-[#0F172A] font-black text-[11px]">
+                        عرض الطلبات المعلقة
+                    </button>
+                </div>
+
+                <!-- Search & Role Filter -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                    <input type="text" id="usersSearchInput" oninput="renderUsersManagementTable()" placeholder="ابحث بالاسم أو كود الدخول أو الهاتف..." class="sm:col-span-2 px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs font-bold" />
+                    <select id="usersRoleFilter" onchange="renderUsersManagementTable()" class="px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs font-extrabold">
+                        <option value="all">جميع الأدوار والباقات</option>
+                        <option value="pending">طلبات جديدة (بانتظار التفعيل)</option>
+                        <option value="admin">مدير النظام (Admin)</option>
+                        <option value="pro">مهندس محترف (PRO)</option>
+                        <option value="shop">صاحب محل / ورشة</option>
+                        <option value="free">مستخدم مجاني</option>
+                    </select>
+                </div>
+
+                <!-- Users Relational Table -->
+                <div class="overflow-x-auto">
+                    <table class="w-full min-w-[680px] text-right text-xs border-collapse">
+                        <thead>
+                            <tr class="border-b border-slate-200 dark:border-slate-800 text-slate-500">
+                                <th class="py-2.5 px-2">المستخدم / كود الدخول</th>
+                                <th class="py-2.5 px-2">الدور والانتهاء</th>
+                                <th class="py-2.5 px-2">الصلاحيات الممنوحة</th>
+                                <th class="py-2.5 px-2">الكيانات المرتبطة</th>
+                                <th class="py-2.5 px-2 text-center">الحالة</th>
+                                <th class="py-2.5 px-2 text-center">إجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody id="usersManagementTbody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================================================================= -->
+        <!-- SECTION 6: لوحة إدارة النظام الشاملة (ADMIN DASHBOARD)            -->
+        <!-- ================================================================= -->
+        <section id="view-admin" class="app-view hidden space-y-5">
+            <!-- Admin Stats Overview -->
+            <div class="bg-[#0F172A] text-white rounded-3xl p-5 sm:p-6 border border-slate-800 shadow-xl space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+                    <div>
+                        <span class="text-[11px] font-extrabold text-rose-400 block">مركز التحكم المركزي</span>
                         <h2 class="text-lg sm:text-xl font-black">لوحة إدارة منصة شمسي برو</h2>
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
-                        <button type="button" onclick="openFaultEditorModal()" class="px-3.5 py-2 rounded-xl bg-rose-500 hover:bg-rose-400 text-white text-xs font-black transition">
-                            <i class="fa-solid fa-plus ml-1"></i> إضافة كود عطل جديد
+                        <button type="button" onclick="switchTab('users')" class="px-3.5 py-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-500/30 text-sky-300 text-xs font-black">
+                            <i class="fa-solid fa-users-gear ml-1"></i> إدارة المستخدمين
                         </button>
-                        <button type="button" onclick="switchTab('packages')" class="px-3.5 py-2 rounded-xl bg-[#F59E0B] hover:bg-amber-400 text-[#0F172A] text-xs font-black transition">
-                            <i class="fa-solid fa-sliders ml-1"></i> إدارة الباقات والأسعار
+                        <button type="button" onclick="switchTab('packages')" class="px-3.5 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/30 text-[#F59E0B] text-xs font-black">
+                            <i class="fa-solid fa-sliders ml-1"></i> إعدادات الباقات
                         </button>
                     </div>
                 </div>
 
-                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
                     <div class="p-3.5 rounded-2xl bg-slate-900 border border-slate-800">
-                        <span class="text-[11px] text-slate-400 block">أكواد الأعطال المسجلة</span>
-                        <strong id="adminTotalFaultsStat" class="text-xl font-black text-[#F59E0B] en-digits">11</strong>
+                        <span class="text-[11px] text-slate-400 block">إجمالي المستخدمين</span>
+                        <strong id="adminTotalUsersStat" class="text-xl font-black text-sky-400 en-digits">0</strong>
+                    </div>
+                    <div class="p-3.5 rounded-2xl bg-slate-900 border border-slate-800">
+                        <span class="text-[11px] text-slate-400 block">أكواد الأعطال</span>
+                        <strong id="adminTotalFaultsStat" class="text-xl font-black text-rose-400 en-digits">0</strong>
                     </div>
                     <div class="p-3.5 rounded-2xl bg-slate-900 border border-slate-800">
                         <span class="text-[11px] text-slate-400 block">الورش والمحلات</span>
-                        <strong id="adminTotalShopsStat" class="text-xl font-black text-[#10B981] en-digits">4</strong>
+                        <strong id="adminTotalShopsStat" class="text-xl font-black text-[#10B981] en-digits">0</strong>
                     </div>
                     <div class="p-3.5 rounded-2xl bg-slate-900 border border-slate-800">
                         <span class="text-[11px] text-slate-400 block">المشاريع المحفوظة</span>
-                        <strong id="adminSavedProjectsStat" class="text-xl font-black text-sky-400 en-digits">0</strong>
-                    </div>
-                    <div class="p-3.5 rounded-2xl bg-slate-900 border border-slate-800">
-                        <span class="text-[11px] text-slate-400 block">حالة النظام</span>
-                        <strong class="text-sm font-black text-emerald-400">يعمل بكفاءة 100%</strong>
+                        <strong id="adminSavedProjectsStat" class="text-xl font-black text-[#F59E0B] en-digits">0</strong>
                     </div>
                 </div>
             </div>
 
-            <!-- Manage Workshops in Admin -->
-            <div id="adminShopsSection" class="bg-white dark:bg-[#0F172A] rounded-2xl sm:rounded-3xl p-4 sm:p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
-                <div class="flex items-center justify-between">
-                    <h3 class="font-black text-sm text-slate-900 dark:text-white">إدارة وتوثيق الورش والمحلات</h3>
-                    <span class="text-[11px] text-slate-400 font-bold">توثيق أو حذف الحسابات المدرجة</span>
-                </div>
-                <div id="adminShopsManageList" class="space-y-2"></div>
-            </div>
-
-            <!-- Manage Inverters & Programming Guide in Admin -->
-            <div id="adminInvertersSection" class="bg-white dark:bg-[#0F172A] rounded-2xl sm:rounded-3xl p-4 sm:p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+            <!-- Section A: إدارة الإنفرترات ودليل البرمجة -->
+            <div id="adminInvertersSection" class="bg-white dark:bg-[#0F172A] rounded-2xl sm:rounded-3xl p-4 sm:p-6 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
                 <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-3">
                     <div>
-                        <h3 class="font-black text-sm text-slate-900 dark:text-white flex items-center gap-2">
-                            <i class="fa-solid fa-microchip text-[#10B981]"></i> إدارة الإنفرترات ودليل البرمجة
-                        </h3>
-                        <span class="text-[11px] text-slate-400 font-bold block mt-0.5">إضافة وتعديل وحذف موديلات الإنفرترات وقيم البرمجة القياسية</span>
+                        <span class="text-[11px] font-extrabold text-[#F59E0B] block">قاعدة بيانات الموديلات</span>
+                        <h3 class="text-base sm:text-lg font-black text-slate-900 dark:text-white">إدارة الإنفرترات ودليل البرمجة</h3>
                     </div>
                     <div class="flex items-center gap-2">
-                        <button type="button" onclick="openInverterEditorModal()" class="px-3.5 py-2 rounded-xl bg-[#10B981] hover:bg-emerald-400 text-[#0F172A] text-xs font-black transition flex items-center gap-1.5">
-                            <i class="fa-solid fa-plus"></i> إضافة إنفرتر
+                        <button type="button" onclick="openInverterEditorModal()" class="px-3.5 py-2 rounded-xl bg-[#10B981] hover:bg-emerald-400 text-[#0F172A] text-xs font-black">
+                            <i class="fa-solid fa-plus ml-1"></i> إضافة إنفرتر جديد
                         </button>
-                        <button type="button" onclick="resetInvertersToDefault()" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-extrabold transition">
+                        <button type="button" onclick="resetInvertersToDefault()" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-extrabold">
                             استعادة الافتراضي
                         </button>
                     </div>
                 </div>
                 <div id="adminInvertersManageList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
             </div>
+
+            <!-- Section B: إدارة وتوثيق الورش والمحلات -->
+            <div id="adminShopsSection" class="bg-white dark:bg-[#0F172A] rounded-2xl sm:rounded-3xl p-4 sm:p-6 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-3">
+                    <div>
+                        <span class="text-[11px] font-extrabold text-[#10B981] block">مراجعة الدليل التجاري</span>
+                        <h3 class="text-base sm:text-lg font-black text-slate-900 dark:text-white">إدارة وتوثيق الورش والمحلات</h3>
+                    </div>
+                    <button type="button" onclick="openAddShopModal()" class="px-3.5 py-2 rounded-xl bg-[#F59E0B] text-[#0F172A] text-xs font-black">
+                        <i class="fa-solid fa-plus ml-1"></i> إضافة ورشة / محل
+                    </button>
+                </div>
+                <div id="adminShopsManageList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+            </div>
         </section>
+
     </main>
 
     <!-- ===================================================================== -->
@@ -1111,71 +1281,67 @@
     <!-- ===================================================================== -->
     <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-[#0F172A]/95 backdrop-blur-md border-t border-slate-800 px-1.5 py-1.5 no-print">
         <div id="bottomNavGrid" class="grid grid-cols-5 gap-1">
-            <button type="button" data-tab="home" onclick="switchTab('home')" class="bottom-nav-btn py-1.5 rounded-xl flex flex-col items-center justify-center gap-1 text-[10px] font-extrabold text-slate-400">
-                <i class="fa-solid fa-house text-sm"></i>
+            <button type="button" data-tab="home" onclick="switchTab('home')" class="bottom-nav-btn py-1.5 rounded-xl flex flex-col items-center justify-center gap-0.5 text-[10px] font-extrabold text-slate-400">
+                <i class="fa-solid fa-house text-xs"></i>
                 <span>الرئيسية</span>
             </button>
-            <button type="button" data-tab="calculator" onclick="switchTab('calculator')" class="bottom-nav-btn py-1.5 rounded-xl flex flex-col items-center justify-center gap-1 text-[10px] font-extrabold text-slate-400">
-                <i class="fa-solid fa-calculator text-sm"></i>
+            <button type="button" data-tab="calculator" onclick="switchTab('calculator')" class="bottom-nav-btn py-1.5 rounded-xl flex flex-col items-center justify-center gap-0.5 text-[10px] font-extrabold text-slate-400">
+                <i class="fa-solid fa-calculator text-xs"></i>
                 <span>الحاسبة</span>
             </button>
-            <button type="button" data-tab="design" onclick="switchTab('design')" class="bottom-nav-btn py-1.5 rounded-xl flex flex-col items-center justify-center gap-1 text-[10px] font-extrabold text-slate-400">
-                <i class="fa-solid fa-compass-drafting text-sm"></i>
+            <button type="button" data-tab="design" onclick="switchTab('design')" class="bottom-nav-btn py-1.5 rounded-xl flex flex-col items-center justify-center gap-0.5 text-[10px] font-extrabold text-slate-400">
+                <i class="fa-solid fa-compass-drafting text-xs"></i>
                 <span>التصميم</span>
             </button>
-            <button type="button" data-tab="faults" onclick="switchTab('faults')" class="bottom-nav-btn py-1.5 rounded-xl flex flex-col items-center justify-center gap-1 text-[10px] font-extrabold text-slate-400">
-                <i class="fa-solid fa-triangle-exclamation text-sm"></i>
+            <button type="button" data-tab="faults" onclick="switchTab('faults')" class="bottom-nav-btn py-1.5 rounded-xl flex flex-col items-center justify-center gap-0.5 text-[10px] font-extrabold text-slate-400">
+                <i class="fa-solid fa-triangle-exclamation text-xs"></i>
                 <span>الأعطال</span>
             </button>
-            <button type="button" data-tab="directory" onclick="switchTab('directory')" class="bottom-nav-btn py-1.5 rounded-xl flex flex-col items-center justify-center gap-1 text-[10px] font-extrabold text-slate-400">
-                <i class="fa-solid fa-store text-sm"></i>
+            <button type="button" data-tab="directory" onclick="switchTab('directory')" class="bottom-nav-btn py-1.5 rounded-xl flex flex-col items-center justify-center gap-0.5 text-[10px] font-extrabold text-slate-400">
+                <i class="fa-solid fa-store text-xs"></i>
                 <span>الدليل</span>
             </button>
-            <button type="button" id="bottomPackagesBtn" data-tab="packages" onclick="switchTab('packages')" style="display: none;" class="hidden bottom-nav-btn py-1.5 rounded-xl flex-col items-center justify-center gap-1 text-[10px] font-extrabold text-slate-400">
-                <i class="fa-solid fa-sliders text-sm"></i>
+            <button type="button" id="bottomPackagesBtn" data-tab="packages" onclick="switchTab('packages')" style="display: none;" class="hidden bottom-nav-btn py-1.5 rounded-xl flex-col items-center justify-center gap-0.5 text-[9px] font-extrabold text-slate-400">
+                <i class="fa-solid fa-sliders text-xs"></i>
                 <span>الباقات</span>
             </button>
-            <button type="button" id="bottomAdminBtn" data-tab="admin" onclick="switchTab('admin')" style="display: none;" class="hidden bottom-nav-btn py-1.5 rounded-xl flex-col items-center justify-center gap-1 text-[10px] font-extrabold text-slate-400">
-                <i class="fa-solid fa-gears text-sm"></i>
+            <button type="button" id="bottomUsersBtn" data-tab="users" onclick="switchTab('users')" style="display: none;" class="hidden bottom-nav-btn py-1.5 rounded-xl flex-col items-center justify-center gap-0.5 text-[9px] font-extrabold text-slate-400">
+                <i class="fa-solid fa-users-gear text-xs"></i>
+                <span>المستخدمون</span>
+            </button>
+            <button type="button" id="bottomAdminBtn" data-tab="admin" onclick="switchTab('admin')" style="display: none;" class="hidden bottom-nav-btn py-1.5 rounded-xl flex-col items-center justify-center gap-0.5 text-[9px] font-extrabold text-slate-400">
+                <i class="fa-solid fa-gears text-xs"></i>
                 <span>الإدارة</span>
             </button>
         </div>
     </nav>
 
     <!-- ===================================================================== -->
-    <!-- MODALS: ADD SHOP / EDIT FAULT / PDF QUOTE PREVIEW                     -->
+    <!-- MODALS                                                                -->
     <!-- ===================================================================== -->
-    <!-- 1. Add Shop Modal -->
-    <div id="addShopModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="w-full max-w-md bg-white dark:bg-[#0F172A] rounded-3xl p-5 border border-slate-200 dark:border-slate-800 shadow-2xl space-y-3.5">
+
+    <!-- 1. Add / Edit Shop Modal -->
+    <div id="addShopModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div class="w-full max-w-md bg-white dark:bg-[#0F172A] rounded-3xl p-5 border border-slate-200 dark:border-slate-800 shadow-2xl space-y-3.5 my-auto">
             <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2.5">
-                <h3 id="addShopModalTitle" class="font-black text-base">طلب إضافة محل أو ورشة صيانة</h3>
+                <h3 id="addShopModalTitle" class="font-black text-base text-slate-900 dark:text-white">طلب إضافة محل أو ورشة</h3>
                 <button type="button" onclick="closeAddShopModal()" class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-xs"><i class="fa-solid fa-xmark"></i></button>
             </div>
-            <!-- Subscription Gate Notice for Free Users -->
-            <div id="shopSubscriptionGateBox" class="hidden space-y-4 py-2 text-center">
+
+            <!-- Subscription Gate for Free / Non-Shop Users -->
+            <div id="shopSubscriptionGateBox" class="hidden space-y-3 text-center py-2">
                 <div class="w-12 h-12 rounded-2xl bg-emerald-500/15 text-[#10B981] flex items-center justify-center text-xl mx-auto">
                     <i class="fa-solid fa-store"></i>
                 </div>
-                <div class="space-y-1.5">
-                    <h4 class="font-black text-sm text-slate-900 dark:text-white">إدراج المحلات والورش مخصص لباقة الأعمال</h4>
-                    <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-                        لإضافة محلك أو ورشتك إلى الدليل والحصول على شارة التوثيق واستقبال طلبات الصيانة والتركيب مباشرة، يرجى الاشتراك في <strong>باقة الورش والمحلات</strong>.
-                    </p>
-                </div>
-                <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs flex items-center justify-between">
-                    <span class="font-extrabold text-slate-600 dark:text-slate-300">باقة الورش والمحلات:</span>
-                    <strong id="gateShopPkgPrice" class="text-base font-black text-[#10B981] en-digits">$25 / شهرياً</strong>
-                </div>
-                <div class="flex gap-2">
-                    <button type="button" onclick="activateShopPackageFromModal()" class="flex-1 py-2.5 rounded-xl bg-[#10B981] hover:bg-emerald-400 text-[#0F172A] font-black text-xs transition">
-                        الاشتراك وتفعيل الباقة الآن
-                    </button>
-                    <button type="button" onclick="closeAddShopModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 font-extrabold text-xs">
-                        إلغاء
-                    </button>
-                </div>
+                <h4 class="font-black text-sm text-slate-900 dark:text-white">إدراج المحلات والورش متاح لمشتركي باقة الأعمال</h4>
+                <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+                    اشترك في <strong>باقة الورش والمحلات (<span id="gateShopPkgPrice" class="text-[#10B981] font-black en-digits">$25 / شهرياً</span>)</strong> لإدراج نشاطك التجاري بشارة موثقة واستقبال طلبات الصيانة مباشرة.
+                </p>
+                <button type="button" onclick="activateShopPackageFromModal()" class="w-full py-2.5 rounded-xl bg-[#10B981] hover:bg-emerald-400 text-[#0F172A] font-black text-xs">
+                    تفعيل ومعاينة باقة الورش الآن
+                </button>
             </div>
+
             <!-- Actual Add Shop Form (Allowed for Shop Subscribers & Admin) -->
             <div id="addShopFormFields" class="space-y-2.5">
                 <input type="hidden" id="editShopIndex" value="-1" />
@@ -1253,10 +1419,10 @@
                 </div>
                 <div>
                     <label class="block text-[11px] font-bold text-slate-400 mb-1">العملة</label>
-                    <select id="pkgFormCurrency" class="w-full px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs font-extrabold">
-                        <option value="$">دولار ($)</option>
-                        <option value="SAR">ريال سعودي (SAR)</option>
-                        <option value="YER">ريال يمني (YER)</option>
+                    <select id="pkgFormCurrency" class="w-full px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs font-extrabold en-digits">
+                        <option value="$">$</option>
+                        <option value="SAR">SAR</option>
+                        <option value="YER">YER</option>
                     </select>
                 </div>
                 <div>
@@ -1378,6 +1544,101 @@
         </div>
     </div>
 
+    <!-- 6. User Add / Edit & Permissions Modal (Admin Only) -->
+    <div id="userEditorModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div class="w-full max-w-lg bg-white dark:bg-[#0F172A] rounded-3xl p-5 sm:p-6 border border-slate-200 dark:border-slate-800 shadow-2xl space-y-3.5 my-auto">
+            <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+                <h3 id="userModalTitle" class="font-black text-base text-slate-900 dark:text-white">إضافة مستخدم وتحديد الصلاحيات</h3>
+                <button type="button" onclick="closeUserEditorModal()" class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-xs"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <input type="hidden" id="editUserId" value="" />
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-400 mb-1">اسم المستخدم الكامل</label>
+                    <input type="text" id="userFormName" placeholder="مثلاً: م. أحمد الصنعاني" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs font-bold" />
+                </div>
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-400 mb-1">كود الدخول أو رقم الهاتف (معرّف فريد)</label>
+                    <input type="text" dir="ltr" id="userFormLoginCode" placeholder="PRO-2026 أو 777123456" oninput="this.value=toEnDigits(this.value)" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs font-black text-right en-digits" />
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-400 mb-1">الدور / الباقة</label>
+                    <select id="userFormRole" onchange="applyDefaultPermissionsForRole(this.value)" class="w-full px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs font-extrabold">
+                        <option value="free">مستخدم مجاني</option>
+                        <option value="pro">مهندس PRO</option>
+                        <option value="shop">صاحب محل / ورشة</option>
+                        <option value="admin">مدير النظام</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-400 mb-1">تاريخ انتهاء الاشتراك</label>
+                    <input type="date" id="userFormExpiry" class="w-full px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs font-bold en-digits" />
+                </div>
+                <div class="flex items-end">
+                    <label class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 flex items-center justify-between cursor-pointer text-xs font-extrabold">
+                        <span>حساب نشط</span>
+                        <input type="checkbox" id="userFormActive" checked class="w-4 h-4 accent-[#10B981]" />
+                    </label>
+                </div>
+            </div>
+
+            <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-2">
+                <span class="text-[11px] font-black text-[#F59E0B] block">الصلاحيات التفصيلية للمستخدم:</span>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs font-bold">
+                    <label class="flex items-center gap-2 cursor-pointer">
+                        <input type="checkbox" id="permDesignPro" class="accent-[#F59E0B]" />
+                        <span>مصمم المنظومات الهندسي PRO</span>
+                    </label>
+                    <label class="flex items-center gap-2 cursor-pointer">
+                        <input type="checkbox" id="permExportPdf" class="accent-[#F59E0B]" />
+                        <span>إصدار وحفظ عروض أسعار PDF</span>
+                    </label>
+                    <label class="flex items-center gap-2 cursor-pointer">
+                        <input type="checkbox" id="permUnlimitedFaults" class="accent-[#F59E0B]" />
+                        <span>موسوعة الأعطال الكاملة + الفني</span>
+                    </label>
+                    <label class="flex items-center gap-2 cursor-pointer">
+                        <input type="checkbox" id="permManageShop" class="accent-[#10B981]" />
+                        <span>إدارة محل / ورشة في الدليل</span>
+                    </label>
+                    <label class="flex items-center gap-2 cursor-pointer sm:col-span-2">
+                        <input type="checkbox" id="permSystemAdmin" class="accent-rose-500" />
+                        <span class="text-rose-400">صلاحيات إدارة النظام الشاملة (Admin)</span>
+                    </label>
+                </div>
+            </div>
+
+            <button type="button" onclick="saveUserFromModal()" class="w-full py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-[#0F172A] font-black text-xs transition">
+                حفظ المستخدم والصلاحيات في قاعدة البيانات
+            </button>
+        </div>
+    </div>
+
+    <!-- 7. Mobile PWA Install Guide Modal -->
+    <div id="mobileInstallModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="w-full max-w-md bg-white dark:bg-[#0F172A] rounded-3xl p-5 border border-slate-200 dark:border-slate-800 shadow-2xl space-y-3.5">
+            <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2.5">
+                <h3 class="font-black text-base text-slate-900 dark:text-white">تثبيت تطبيق شمسي برو على الهاتف</h3>
+                <button type="button" onclick="closeMobileInstallModal()" class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-xs"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="space-y-2.5 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+                    <strong class="text-[#10B981] block mb-1"><i class="fa-brands fa-android ml-1"></i> هواتف أندرويد (Chrome):</strong>
+                    اضغط على قائمة المتصفح (<strong>⋮</strong>) في الأعلى ثم اختر <strong>"تثبيت التطبيق"</strong> أو <strong>"الإضافة إلى الشاشة الرئيسية"</strong>.
+                </div>
+                <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+                    <strong class="text-sky-400 block mb-1"><i class="fa-brands fa-apple ml-1"></i> هواتف آيفون (Safari):</strong>
+                    اضغط على زر المشاركة (<i class="fa-solid fa-arrow-up-from-bracket"></i>) في الأسفل ثم اختر <strong>"إضافة إلى الصفحة الرئيسية"</strong>.
+                </div>
+            </div>
+            <button type="button" onclick="closeMobileInstallModal()" class="w-full py-2.5 rounded-xl bg-[#F59E0B] text-[#0F172A] font-black text-xs">فهمت ذلك</button>
+        </div>
+    </div>
+
     <!-- Toast Notification -->
     <div id="appToast" class="fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-2xl bg-slate-900 text-white border border-slate-700 shadow-2xl text-xs font-extrabold flex items-center gap-2">
         <i class="fa-solid fa-circle-info text-[#F59E0B]"></i>
@@ -1385,9 +1646,219 @@
     </div>
 
     <!-- ===================================================================== -->
+    <!-- REAL-TIME CLOUD DATABASE SYNC MODULE (FIRESTORE)                      -->
+    <!-- ===================================================================== -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot, getDocs } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        function setCloudStatusUI(state, label) {
+            const badge = document.getElementById('cloudSyncStatusBadge');
+            if (!badge) return;
+            if (state === 'online') {
+                badge.className = 'inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/30 text-[9px] font-bold text-[#10B981]';
+                badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-[#10B981] animate-pulse"></span> ${label || 'مزامنة سحابية نشطة'}`;
+            } else if (state === 'syncing') {
+                badge.className = 'inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-sky-500/15 border border-sky-500/30 text-[9px] font-bold text-sky-400';
+                badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-sky-400 animate-ping"></span> ${label || 'جاري المزامنة...'}`;
+            } else {
+                badge.className = 'inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-slate-800/90 border border-slate-700 text-[9px] font-bold text-slate-400';
+                badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span> ${label || 'وضع محلي (Offline)'}`;
+            }
+        }
+
+        async function initCloudDatabaseSync() {
+            try {
+                if (typeof __firebase_config === 'undefined' || !__firebase_config) {
+                    setCloudStatusUI('offline', 'وضع محلي (بدون إعدادات سحابية)');
+                    return;
+                }
+
+                const firebaseConfig = typeof __firebase_config === 'string' ? JSON.parse(__firebase_config) : __firebase_config;
+                const appId = typeof __app_id !== 'undefined' ? __app_id : 'shamsi-pro-app';
+
+                const app = initializeApp(firebaseConfig);
+                const auth = getAuth(app);
+                const db = getFirestore(app);
+
+                // RULE 3: Authenticate FIRST before any Firestore operation
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+
+                const user = auth.currentUser;
+                if (!user) {
+                    setCloudStatusUI('offline', 'تعذر التحقق السحابي');
+                    return;
+                }
+
+                // Helper for RULE 1 strict public paths: /artifacts/{appId}/public/data/{collectionName}
+                const getPublicCol = (colName) => collection(db, 'artifacts', appId, 'public', 'data', colName);
+                const getPublicDoc = (colName, docId) => doc(db, 'artifacts', appId, 'public', 'data', colName, String(docId));
+
+                // Ensure every row has a stable unique ID
+                const ensureIds = (arr, prefix) => arr.map((item, idx) => ({
+                    ...item,
+                    _docId: String(item.id || `${prefix}_${idx}_${(item.code || item.name || '').replace(/[^a-zA-Z0-9\u0600-\u06FF]/g, '').slice(0, 16)}`)
+                }));
+
+                // Seed initial cloud tables ONLY if empty on server
+                const tablesConfig = [
+                    { name: 'users', stateKey: 'users', prefix: 'usr', onSync: () => { if (window.appState?.role === 'admin') { window.renderUsersManagementTable?.(); window.renderAdminPanel?.(); } } },
+                    { name: 'packages', stateKey: 'packages', prefix: 'pkg', onSync: () => { window.renderHomePackages?.(); if (window.appState?.role === 'admin') window.renderPackagesEditor?.(); } },
+                    { name: 'shops', stateKey: 'shops', prefix: 'shop', onSync: () => { window.renderDirectoryList?.(); if (window.appState?.role === 'admin') window.renderAdminPanel?.(); } },
+                    { name: 'faults', stateKey: 'faults', prefix: 'flt', onSync: () => { window.filterAndRenderFaults?.(false); if (window.appState?.role === 'admin') window.renderAdminPanel?.(); } },
+                    { name: 'inverters', stateKey: 'inverters', prefix: 'inv', onSync: () => { window.renderInverterBrandMenu?.(); window.renderInverterGuide?.(); if (window.appState?.role === 'admin') window.renderAdminPanel?.(); } },
+                    { name: 'projects', stateKey: 'savedProjects', prefix: 'proj', onSync: () => { window.renderSavedProjectsList?.(); if (window.appState?.role === 'admin') window.renderAdminPanel?.(); } }
+                ];
+
+                let isApplyingRemote = false;
+
+                for (const tbl of tablesConfig) {
+                    const colRef = getPublicCol(tbl.name);
+                    const snap = await getDocs(colRef);
+                    if (snap.empty && Array.isArray(window.appState?.[tbl.stateKey]) && window.appState[tbl.stateKey].length > 0) {
+                        const seededItems = ensureIds(window.appState[tbl.stateKey], tbl.prefix);
+                        window.appState[tbl.stateKey] = seededItems;
+                        for (const item of seededItems) {
+                            await setDoc(getPublicDoc(tbl.name, item._docId), item);
+                        }
+                    }
+
+                    // Subscribe to real-time updates (RULE 2: Simple collection query, sort in memory)
+                    onSnapshot(colRef, (querySnapshot) => {
+                        const remoteList = [];
+                        querySnapshot.forEach((docSnap) => {
+                            const data = docSnap.data();
+                            if (data) remoteList.push({ ...data, _docId: docSnap.id });
+                        });
+
+                        // Sort by orderIndex if present to keep consistent ordering
+                        remoteList.sort((a, b) => (Number(a._order ?? 9999) - Number(b._order ?? 9999)));
+
+                        if (window.appState && (remoteList.length > 0 || !querySnapshot.metadata.fromCache)) {
+                            isApplyingRemote = true;
+                            window.appState[tbl.stateKey] = remoteList;
+                            try {
+                                localStorage.setItem(`shamsi_${tbl.stateKey === 'savedProjects' ? 'projects' : tbl.stateKey}_v1`, JSON.stringify(remoteList));
+                            } catch (e) {}
+                            tbl.onSync();
+                            isApplyingRemote = false;
+                        }
+                    }, (err) => {
+                        console.warn('Firestore snapshot warning:', tbl.name, err);
+                    });
+                }
+
+                // Expose full cloud push function to window so every save/edit/delete syncs automatically
+                window.pushAllTablesToCloud = async function () {
+                    if (isApplyingRemote || !auth.currentUser) return;
+                    setCloudStatusUI('syncing', 'جاري حفظ المزامنة...');
+                    try {
+                        for (const tbl of tablesConfig) {
+                            const currentArr = ensureIds(window.appState?.[tbl.stateKey] || [], tbl.prefix);
+                            window.appState[tbl.stateKey] = currentArr;
+                            const colRef = getPublicCol(tbl.name);
+                            const existingSnap = await getDocs(colRef);
+                            const activeIds = new Set(currentArr.map(x => x._docId));
+
+                            // Delete removed records from cloud
+                            for (const docSnap of existingSnap.docs) {
+                                if (!activeIds.has(docSnap.id)) {
+                                    await deleteDoc(getPublicDoc(tbl.name, docSnap.id));
+                                }
+                            }
+
+                            // Upsert current records with order index
+                            for (let i = 0; i < currentArr.length; i++) {
+                                const payload = { ...currentArr[i], _order: i, updatedAt: new Date().toISOString() };
+                                await setDoc(getPublicDoc(tbl.name, payload._docId), payload);
+                            }
+                        }
+                        setCloudStatusUI('online', 'مزامنة سحابية نشطة');
+                    } catch (err) {
+                        console.error('Cloud sync push error:', err);
+                        setCloudStatusUI('offline', 'تعذرت المزامنة مؤقتاً');
+                    }
+                };
+
+                setCloudStatusUI('online', 'مزامنة سحابية نشطة');
+            } catch (e) {
+                console.warn('Cloud init fallback to local:', e);
+                setCloudStatusUI('offline', 'وضع محلي (Offline)');
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            setTimeout(initCloudDatabaseSync, 300);
+        });
+    </script>
+
+    <!-- ===================================================================== -->
     <!-- JAVASCRIPT APPLICATION LOGIC                                          -->
     <!-- ===================================================================== -->
     <script>
+        // 0. Dynamic PWA Manifest & Icon Setup (Makes App Installable on Mobile)
+        let _deferredInstallPrompt = null;
+
+        (function setupPwaManifest() {
+            const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#0F172A"/><circle cx="256" cy="256" r="160" fill="#F59E0B" opacity="0.18"/><path d="M128 288h256l-32-128H160l-32 128zm48 32v48h160v-48H176z" fill="#F59E0B"/></svg>`;
+            const iconUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgIcon);
+
+            const appleLink = document.getElementById('appleTouchIconLink');
+            if (appleLink) appleLink.href = iconUrl;
+
+            const manifestObj = {
+                name: 'شمسي برو | Shamsi Pro',
+                short_name: 'شمسي برو',
+                description: 'منصة الطاقة الشمسية وحاسبة وقت تشغيل البطاريات وموسوعة الأعطال',
+                start_url: '.',
+                display: 'standalone',
+                background_color: '#0F172A',
+                theme_color: '#0F172A',
+                orientation: 'portrait',
+                icons: [
+                    { src: iconUrl, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
+                    { src: iconUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
+                ]
+            };
+            const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+            const manifestLink = document.getElementById('pwaManifestLink');
+            if (manifestLink) manifestLink.href = URL.createObjectURL(manifestBlob);
+        })();
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            _deferredInstallPrompt = e;
+            document.getElementById('nativeInstallPromptWrap')?.classList.remove('hidden');
+        });
+
+        function handleInstallAppClick() {
+            if (_deferredInstallPrompt) {
+                triggerNativePwaInstall();
+            } else {
+                document.getElementById('mobileInstallModal')?.classList.remove('hidden');
+            }
+        }
+
+        function closeMobileInstallModal() {
+            document.getElementById('mobileInstallModal')?.classList.add('hidden');
+        }
+
+        async function triggerNativePwaInstall() {
+            if (!_deferredInstallPrompt) return;
+            _deferredInstallPrompt.prompt();
+            const choice = await _deferredInstallPrompt.userChoice;
+            if (choice && choice.outcome === 'accepted') {
+                showToast('تم بدء تثبيت تطبيق شمسي برو على جهازك');
+            }
+            _deferredInstallPrompt = null;
+            closeMobileInstallModal();
+        }
+
         // 1. Utility: Convert Eastern Arabic numerals to Western English (0-9)
         function toEnDigits(str) {
             if (str === null || str === undefined) return '';
@@ -1451,6 +1922,94 @@
             { id: 'deye', name: 'Deye Hybrid', prefix: 'Param', p01: 'Work Mode', p05: 'Batt Mode', p12: 'Grid Charge', p26: 'Absorption V', p27: 'Float V', p29: 'Shutdown V', bulkLi: 14.4, floatLi: 13.6, cutLi: 11.5, gridLi: 12.0, note: 'تُضبط الإعدادات من شاشة اللمس داخل قائمة Battery Setting.' }
         ];
 
+        const DEFAULT_USERS = [
+            {
+                id: 'usr_admin_1',
+                name: 'مدير النظام الرئيسي',
+                loginCode: '1234',
+                role: 'admin',
+                packageId: 'pro',
+                active: true,
+                expiresAt: '2030-12-31',
+                permissions: { designPro: true, exportPdf: true, unlimitedFaults: true, manageShop: true, systemAdmin: true }
+            },
+            {
+                id: 'usr_pro_1',
+                name: 'م. طارق الحميري (PRO)',
+                loginCode: 'PRO-2026',
+                role: 'pro',
+                packageId: 'pro',
+                active: true,
+                expiresAt: '2027-06-30',
+                permissions: { designPro: true, exportPdf: true, unlimitedFaults: true, manageShop: false, systemAdmin: false }
+            },
+            {
+                id: 'usr_shop_1',
+                name: 'مركز القمة للطاقة الشمسية',
+                loginCode: 'SHOP-2026',
+                role: 'shop',
+                packageId: 'shop',
+                active: true,
+                expiresAt: '2027-03-31',
+                permissions: { designPro: false, exportPdf: false, unlimitedFaults: false, manageShop: true, systemAdmin: false }
+            },
+            {
+                id: 'usr_shop_2',
+                name: 'المهندس الحديث للأنظمة الذكية',
+                loginCode: '733987654',
+                role: 'shop',
+                packageId: 'shop',
+                active: true,
+                expiresAt: '2027-01-31',
+                permissions: { designPro: false, exportPdf: false, unlimitedFaults: false, manageShop: true, systemAdmin: false }
+            }
+        ];
+
+        // Relational Database Schema & Persistence Manager (ShamsiDB)
+        const ShamsiDB = {
+            KEY: 'shamsi_relational_db_v1',
+            load() {
+                try {
+                    const raw = localStorage.getItem(this.KEY);
+                    if (raw) {
+                        const parsed = JSON.parse(raw);
+                        if (parsed && parsed.tables) return parsed;
+                    }
+                } catch (e) {}
+                return this.seed();
+            },
+            seed() {
+                const db = {
+                    meta: { version: '1.0', updatedAt: new Date().toISOString() },
+                    tables: {
+                        users: safeLoadStorage('shamsi_users_v1', DEFAULT_USERS),
+                        packages: safeLoadStorage('shamsi_packages_v1', DEFAULT_PACKAGES),
+                        shops: safeLoadStorage('shamsi_shops_v1', DEFAULT_SHOPS).map(s => ({
+                            ...s,
+                            ownerUserId: s.ownerId === 'SHOP-2026' ? 'usr_shop_1' : (s.ownerId === '733987654' ? 'usr_shop_2' : '')
+                        })),
+                        faults: safeLoadStorage('shamsi_faults_v1', DEFAULT_FAULTS),
+                        inverters: safeLoadStorage('shamsi_inverters_v1', DEFAULT_INVERTERS),
+                        projects: safeLoadStorage('shamsi_projects_v1', [])
+                    }
+                };
+                this.save(db);
+                return db;
+            },
+            save(dbObj) {
+                try {
+                    dbObj.meta = { version: '1.0', updatedAt: new Date().toISOString() };
+                    localStorage.setItem(this.KEY, JSON.stringify(dbObj));
+                    localStorage.setItem('shamsi_users_v1', JSON.stringify(dbObj.tables.users));
+                    localStorage.setItem('shamsi_packages_v1', JSON.stringify(dbObj.tables.packages));
+                    localStorage.setItem('shamsi_shops_v1', JSON.stringify(dbObj.tables.shops));
+                    localStorage.setItem('shamsi_faults_v1', JSON.stringify(dbObj.tables.faults));
+                    localStorage.setItem('shamsi_inverters_v1', JSON.stringify(dbObj.tables.inverters));
+                    localStorage.setItem('shamsi_projects_v1', JSON.stringify(dbObj.tables.projects));
+                } catch (e) {}
+            }
+        };
+
         function safeLoadStorage(key, fallback) {
             try {
                 const raw = localStorage.getItem(key);
@@ -1472,10 +2031,14 @@
             savedSearchQuota.count = 0;
         }
 
+        const initialDB = ShamsiDB.load();
+
         const appState = {
             role: 'free',
+            currentUserId: '',
             userName: 'مستخدم',
             ownerId: '',
+            permissions: { designPro: false, exportPdf: false, unlimitedFaults: false, manageShop: false, systemAdmin: false },
             selectedLoginTab: 'citizen',
             selectedSubTier: 'pro',
             activeTab: 'home',
@@ -1494,59 +2057,166 @@
                 { name: 'بطارية ليثيوم LiFePO4 24V 200Ah BMS', qty: 1, price: 680 },
                 { name: 'قواطع حماية DC/AC + كابلات نحاس + قواعد تثبيت', qty: 1, price: 85 }
             ],
-            faults: safeLoadStorage('shamsi_faults_v1', DEFAULT_FAULTS),
-            shops: safeLoadStorage('shamsi_shops_v1', DEFAULT_SHOPS),
-            packages: safeLoadStorage('shamsi_packages_v1', DEFAULT_PACKAGES),
-            inverters: safeLoadStorage('shamsi_inverters_v1', DEFAULT_INVERTERS),
-            savedProjects: safeLoadStorage('shamsi_projects_v1', []),
+            users: initialDB.tables.users,
+            faults: initialDB.tables.faults,
+            shops: initialDB.tables.shops,
+            packages: initialDB.tables.packages,
+            inverters: initialDB.tables.inverters,
+            savedProjects: initialDB.tables.projects,
             dailySearchCount: savedSearchQuota.count || 0
         };
 
-        // 3. Login & Role Management
+        function persistAppDatabase() {
+            ShamsiDB.save({
+                tables: {
+                    users: appState.users,
+                    packages: appState.packages,
+                    shops: appState.shops,
+                    faults: appState.faults,
+                    inverters: appState.inverters,
+                    projects: appState.savedProjects
+                }
+            });
+            if (typeof window.pushAllTablesToCloud === 'function') {
+                window.pushAllTablesToCloud();
+            }
+        }
+
         function openAuthLoginScreen() {
             document.getElementById('authLoginScreen')?.classList.remove('hidden');
+            selectLoginTab('citizen');
+        }
+
+        function logoutCurrentSession() {
+            appState.currentUserId = '';
+            appState.ownerId = '';
+            appState.userName = 'مستخدم';
+            appState.permissions = { designPro: false, exportPdf: false, unlimitedFaults: false, manageShop: false, systemAdmin: false };
+            changeUserRole('free');
+            openAuthLoginScreen();
+            showToast('تم تسجيل الخروج بنجاح');
         }
 
         function selectLoginTab(tab) {
             appState.selectedLoginTab = tab;
-            const tabs = {
-                citizen: document.getElementById('loginTabCitizen'),
-                subscriber: document.getElementById('loginTabSubscriber'),
-                admin: document.getElementById('loginTabAdmin')
-            };
-            const panels = {
-                citizen: document.getElementById('loginPanelCitizen'),
-                subscriber: document.getElementById('loginPanelSubscriber'),
-                admin: document.getElementById('loginPanelAdmin')
-            };
-
-            Object.keys(tabs).forEach(k => {
-                const btn = tabs[k];
-                const pnl = panels[k];
-                if (!btn || !pnl) return;
-                if (k === tab) {
-                    btn.className = 'py-2.5 px-2 rounded-xl text-xs font-black bg-[#F59E0B] text-[#0F172A] transition flex flex-col items-center gap-1';
-                    pnl.classList.remove('hidden');
-                } else {
-                    btn.className = 'py-2.5 px-2 rounded-xl text-xs font-extrabold text-slate-400 hover:text-white transition flex flex-col items-center gap-1';
-                    pnl.classList.add('hidden');
+            const tabs = ['citizen', 'subscriber', 'register', 'admin'];
+            tabs.forEach(t => {
+                const btn = document.getElementById('loginTab' + t.charAt(0).toUpperCase() + t.slice(1));
+                const panel = document.getElementById('loginPanel' + t.charAt(0).toUpperCase() + t.slice(1));
+                const isSelected = t === tab;
+                if (btn) {
+                    btn.className = isSelected
+                        ? 'py-2.5 px-1.5 rounded-xl text-[11px] font-black bg-[#F59E0B] text-[#0F172A] transition flex flex-col items-center gap-1'
+                        : 'py-2.5 px-1.5 rounded-xl text-[11px] font-extrabold text-slate-400 hover:text-white transition flex flex-col items-center gap-1';
                 }
+                if (panel) panel.classList.toggle('hidden', !isSelected);
             });
+            if (tab === 'register') {
+                selectRegistrationType(appState.selectedRegType || 'pro');
+            }
         }
 
-        function selectSubTier(tier) {
-            appState.selectedSubTier = tier;
-            const proBtn = document.getElementById('subTierProBtn');
-            const shopBtn = document.getElementById('subTierShopBtn');
-            if (!proBtn || !shopBtn) return;
+        function selectRegistrationType(type) {
+            appState.selectedRegType = type;
+            const proBtn = document.getElementById('regTypeProBtn');
+            const shopBtn = document.getElementById('regTypeShopBtn');
+            const shopFields = document.getElementById('regWorkshopFields');
+            const priceTag = document.getElementById('regPackagePriceTag');
 
-            if (tier === 'pro') {
-                proBtn.className = 'py-2.5 px-3 rounded-xl border-2 border-[#F59E0B] bg-[#F59E0B]/15 text-[#F59E0B] text-xs font-black transition';
-                shopBtn.className = 'py-2.5 px-3 rounded-xl border border-slate-700 bg-slate-950 text-slate-300 text-xs font-extrabold transition';
-            } else {
-                shopBtn.className = 'py-2.5 px-3 rounded-xl border-2 border-[#10B981] bg-[#10B981]/15 text-[#10B981] text-xs font-black transition';
-                proBtn.className = 'py-2.5 px-3 rounded-xl border border-slate-700 bg-slate-950 text-slate-300 text-xs font-extrabold transition';
+            const targetPkg = appState.packages.find(p => p.role === type) || (type === 'shop' ? DEFAULT_PACKAGES[2] : DEFAULT_PACKAGES[1]);
+            if (priceTag && targetPkg) {
+                priceTag.textContent = `${targetPkg.currency}${targetPkg.price} / ${targetPkg.period}`;
             }
+
+            if (type === 'shop') {
+                if (shopBtn) shopBtn.className = 'py-2 px-3 rounded-xl border-2 border-[#10B981] bg-[#10B981]/15 text-[#10B981] text-xs font-black transition';
+                if (proBtn) proBtn.className = 'py-2 px-3 rounded-xl border border-slate-700 bg-slate-950 text-slate-300 text-xs font-extrabold transition';
+                shopFields?.classList.remove('hidden');
+            } else {
+                if (proBtn) proBtn.className = 'py-2 px-3 rounded-xl border-2 border-[#F59E0B] bg-[#F59E0B]/15 text-[#F59E0B] text-xs font-black transition';
+                if (shopBtn) shopBtn.className = 'py-2 px-3 rounded-xl border border-slate-700 bg-slate-950 text-slate-300 text-xs font-extrabold transition';
+                shopFields?.classList.add('hidden');
+            }
+        }
+
+        function submitNewRegistration() {
+            const type = appState.selectedRegType || 'pro';
+            const fullName = (document.getElementById('regFullName')?.value || '').trim();
+            const phone = toEnDigits((document.getElementById('regPhone')?.value || '').trim());
+            const city = (document.getElementById('regCity')?.value || '').trim() || 'صنعاء';
+            const paymentRef = (document.getElementById('regPaymentRef')?.value || '').trim();
+            const shopName = (document.getElementById('regShopName')?.value || '').trim();
+            const shopSpecialty = (document.getElementById('regShopSpecialty')?.value || '').trim() || 'بيع وتركيب وصيانة';
+            const shopAddress = (document.getElementById('regShopAddress')?.value || '').trim();
+
+            if (!fullName || !phone) {
+                showToast('يرجى إدخال الاسم الكامل ورقم الهاتف / واتساب');
+                return;
+            }
+            if (type === 'shop' && !shopName) {
+                showToast('يرجى إدخال اسم المحل أو الورشة');
+                return;
+            }
+
+            const existing = appState.users.find(u => toEnDigits(u.loginCode) === phone || u.phone === phone);
+            if (existing) {
+                showToast('رقم الهاتف مسجل مسبقاً في النظام، يمكنك الدخول بكودك مباشرة');
+                return;
+            }
+
+            const prefix = type === 'shop' ? 'SHOP-' : 'PRO-';
+            const generatedCode = prefix + Math.floor(1000 + Math.random() * 9000);
+            const newUserId = 'usr_' + Date.now();
+            const nextMonth = new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10);
+
+            const defaultPerms = type === 'shop'
+                ? { designPro: false, exportPdf: false, unlimitedFaults: false, manageShop: true, systemAdmin: false }
+                : { designPro: true, exportPdf: true, unlimitedFaults: true, manageShop: false, systemAdmin: false };
+
+            appState.users.unshift({
+                id: newUserId,
+                name: type === 'shop' ? `${shopName} (${fullName})` : fullName,
+                phone,
+                city,
+                paymentRef,
+                loginCode: generatedCode,
+                role: type,
+                packageId: type,
+                active: false, // Pending admin approval
+                isPendingApproval: true,
+                expiresAt: nextMonth,
+                permissions: defaultPerms
+            });
+
+            if (type === 'shop') {
+                appState.shops.unshift({
+                    id: 'shop_' + Date.now(),
+                    ownerUserId: newUserId,
+                    ownerId: generatedCode,
+                    name: shopName,
+                    city,
+                    phone,
+                    specialty: shopSpecialty,
+                    hours: '8:00 ص - 9:00 م',
+                    address: shopAddress || city,
+                    promo: '',
+                    isOpen: true,
+                    clicks: 0,
+                    verified: false
+                });
+            }
+
+            persistAppDatabase();
+
+            const receiptBox = document.getElementById('regSuccessReceipt');
+            const codeDisplay = document.getElementById('regGeneratedCode');
+            if (codeDisplay) codeDisplay.textContent = generatedCode;
+            receiptBox?.classList.remove('hidden');
+
+            const subInput = document.getElementById('subscriberCodeInput');
+            if (subInput) subInput.value = generatedCode;
+
+            showToast('تم إرسال طلب التسجيل بنجاح! بانتظار تفعيل الإدارة');
         }
 
         function fillDemoSubCode(tier, code) {
@@ -1555,10 +2225,25 @@
             if (inp) inp.value = code;
         }
 
+        function selectSubTier(tier) {
+            appState.selectedSubTier = tier;
+            const proBtn = document.getElementById('subTierProBtn');
+            const shopBtn = document.getElementById('subTierShopBtn');
+            if (tier === 'shop') {
+                if (shopBtn) shopBtn.className = 'py-2.5 px-3 rounded-xl border-2 border-[#10B981] bg-[#10B981]/15 text-[#10B981] text-xs font-black transition';
+                if (proBtn) proBtn.className = 'py-2.5 px-3 rounded-xl border border-slate-700 bg-slate-950 text-slate-300 text-xs font-extrabold transition';
+            } else {
+                if (proBtn) proBtn.className = 'py-2.5 px-3 rounded-xl border-2 border-[#F59E0B] bg-[#F59E0B]/15 text-[#F59E0B] text-xs font-black transition';
+                if (shopBtn) shopBtn.className = 'py-2.5 px-3 rounded-xl border border-slate-700 bg-slate-950 text-slate-300 text-xs font-extrabold transition';
+            }
+        }
+
         function submitCitizenLogin() {
             const nameVal = (document.getElementById('citizenNameInput')?.value || '').trim();
+            appState.currentUserId = 'guest_citizen';
             appState.userName = nameVal || 'مستخدم';
             appState.ownerId = '';
+            appState.permissions = { designPro: false, exportPdf: false, unlimitedFaults: false, manageShop: false, systemAdmin: false };
             changeUserRole('free');
             document.getElementById('authLoginScreen')?.classList.add('hidden');
             switchTab('home');
@@ -1571,16 +2256,37 @@
                 showToast('يرجى إدخال كود الاشتراك أو رقم الهاتف');
                 return;
             }
+            const matchedUser = appState.users.find(u => toEnDigits(u.loginCode).toUpperCase() === rawCode && u.role !== 'admin');
+            if (matchedUser) {
+                if (!matchedUser.active) {
+                    showToast('عذراً، هذا الحساب موقوف حالياً من قبل الإدارة');
+                    return;
+                }
+                appState.currentUserId = matchedUser.id;
+                appState.userName = matchedUser.name;
+                appState.ownerId = matchedUser.loginCode;
+                appState.permissions = { ...(matchedUser.permissions || {}) };
+                changeUserRole(matchedUser.role);
+                document.getElementById('authLoginScreen')?.classList.add('hidden');
+                switchTab(matchedUser.role === 'shop' ? 'directory' : 'design');
+                showToast(`مرحباً ${matchedUser.name}`);
+                return;
+            }
+
             if (rawCode.startsWith('SHOP') || appState.selectedSubTier === 'shop') {
+                appState.currentUserId = '';
                 appState.userName = 'صاحب محل / ورشة';
                 appState.ownerId = rawCode;
+                appState.permissions = { designPro: false, exportPdf: false, unlimitedFaults: false, manageShop: true, systemAdmin: false };
                 changeUserRole('shop');
                 document.getElementById('authLoginScreen')?.classList.add('hidden');
                 switchTab('directory');
                 showToast('تم تسجيل الدخول بحساب باقة الورش والمحلات');
             } else {
+                appState.currentUserId = '';
                 appState.userName = 'مهندس PRO';
                 appState.ownerId = rawCode;
+                appState.permissions = { designPro: true, exportPdf: true, unlimitedFaults: true, manageShop: false, systemAdmin: false };
                 changeUserRole('pro');
                 document.getElementById('authLoginScreen')?.classList.add('hidden');
                 switchTab('design');
@@ -1597,12 +2303,15 @@
 
         function submitAdminLogin() {
             const pass = toEnDigits((document.getElementById('adminPassInput')?.value || '').trim());
-            if (pass !== '1234' && pass !== 'admin') {
+            const adminUser = appState.users.find(u => u.role === 'admin' && toEnDigits(u.loginCode) === pass);
+            if (!adminUser && pass !== '1234' && pass !== 'admin') {
                 showToast('رمز مرور المدير غير صحيح (الرمز التجريبي: 1234)');
                 return;
             }
-            appState.userName = 'مدير النظام';
+            appState.currentUserId = adminUser ? adminUser.id : 'usr_admin_1';
+            appState.userName = adminUser ? adminUser.name : 'مدير النظام';
             appState.ownerId = 'admin';
+            appState.permissions = { designPro: true, exportPdf: true, unlimitedFaults: true, manageShop: true, systemAdmin: true };
             changeUserRole('admin');
             document.getElementById('authLoginScreen')?.classList.add('hidden');
             switchTab('admin');
@@ -1644,8 +2353,10 @@
             // Admin-only navigation buttons
             const adminDeskBtn = document.getElementById('adminDesktopBtn');
             const pkgDeskBtn = document.getElementById('adminPackagesDesktopBtn');
+            const usersDeskBtn = document.getElementById('adminUsersDesktopBtn');
             const bottomAdminBtn = document.getElementById('bottomAdminBtn');
             const bottomPkgBtn = document.getElementById('bottomPackagesBtn');
+            const bottomUsersBtn = document.getElementById('bottomUsersBtn');
             const bottomNavGrid = document.getElementById('bottomNavGrid');
 
             if (adminDeskBtn) {
@@ -1656,6 +2367,10 @@
                 pkgDeskBtn.style.display = isAdmin ? 'flex' : 'none';
                 pkgDeskBtn.classList.toggle('hidden', !isAdmin);
             }
+            if (usersDeskBtn) {
+                usersDeskBtn.style.display = isAdmin ? 'flex' : 'none';
+                usersDeskBtn.classList.toggle('hidden', !isAdmin);
+            }
             if (bottomAdminBtn) {
                 bottomAdminBtn.style.display = isAdmin ? 'flex' : 'none';
                 bottomAdminBtn.classList.toggle('hidden', !isAdmin);
@@ -1664,8 +2379,12 @@
                 bottomPkgBtn.style.display = isAdmin ? 'flex' : 'none';
                 bottomPkgBtn.classList.toggle('hidden', !isAdmin);
             }
+            if (bottomUsersBtn) {
+                bottomUsersBtn.style.display = isAdmin ? 'flex' : 'none';
+                bottomUsersBtn.classList.toggle('hidden', !isAdmin);
+            }
             if (bottomNavGrid) {
-                bottomNavGrid.className = isAdmin ? 'grid grid-cols-7 gap-0.5' : 'grid grid-cols-5 gap-1';
+                bottomNavGrid.className = isAdmin ? 'grid grid-cols-8 gap-0.5' : 'grid grid-cols-5 gap-1';
             }
 
             const addFaultBtn = document.getElementById('addFaultAdminBtn');
@@ -1683,7 +2402,7 @@
                 manageShopsBtn.classList.toggle('flex', isAdmin);
             }
 
-            const canUsePro = newRole === 'pro' || newRole === 'admin';
+            const canUsePro = newRole === 'pro' || newRole === 'admin' || Boolean(appState.permissions?.designPro);
             document.getElementById('designerProLockBanner')?.classList.toggle('hidden', canUsePro);
             document.getElementById('designerProWorkspace')?.classList.toggle('hidden', !canUsePro);
 
@@ -1693,12 +2412,13 @@
             renderHomePackages();
             if (isAdmin) {
                 renderPackagesEditor();
+                renderUsersManagementTable();
                 renderAdminPanel();
             }
         }
 
         function switchTab(tabName) {
-            if ((tabName === 'admin' || tabName === 'packages') && appState.role !== 'admin') {
+            if ((tabName === 'admin' || tabName === 'packages' || tabName === 'users') && appState.role !== 'admin') {
                 showToast('هذه الشاشة مخصصة لمدير النظام فقط');
                 tabName = 'home';
             }
@@ -1725,6 +2445,7 @@
             if (tabName === 'directory') renderDirectoryList();
             if (tabName === 'admin') renderAdminPanel();
             if (tabName === 'packages') renderPackagesEditor();
+            if (tabName === 'users') renderUsersManagementTable();
         }
 
         function toggleDarkMode() {
@@ -2311,6 +3032,8 @@
 
             appState.savedProjects.unshift({
                 id: 'proj_' + Date.now(),
+                userId: appState.currentUserId || '',
+                ownerName: appState.userName || 'مهندس',
                 title: `منظومة ${city} (${inv})`,
                 city,
                 pv,
@@ -2319,7 +3042,7 @@
                 date: new Date().toLocaleDateString('ar-YE'),
                 bom: JSON.parse(JSON.stringify(appState.bom))
             });
-            try { localStorage.setItem('shamsi_projects_v1', JSON.stringify(appState.savedProjects)); } catch (e) {}
+            persistAppDatabase();
             renderSavedProjectsList();
             showToast('تم حفظ تصميم المشروع في السجل');
         }
@@ -2364,7 +3087,7 @@
 
         function deleteSavedProject(idx) {
             appState.savedProjects.splice(idx, 1);
-            try { localStorage.setItem('shamsi_projects_v1', JSON.stringify(appState.savedProjects)); } catch (e) {}
+            persistAppDatabase();
             renderSavedProjectsList();
         }
 
@@ -2584,12 +3307,12 @@
             if (idx >= 0) appState.inverters[idx] = item;
             else appState.inverters.push(item);
 
-            try { localStorage.setItem('shamsi_inverters_v1', JSON.stringify(appState.inverters)); } catch (e) {}
+            persistAppDatabase();
             closeInverterEditorModal();
             renderInverterBrandMenu();
             renderInverterGuide();
             renderAdminInvertersList();
-            showToast('تم حفظ إعدادات الإنفرتر بنجاح');
+            showToast('تم حفظ إعدادات الإنفرتر ومزامنتها سحابياً');
         }
 
         function deleteInverterItem(idx) {
@@ -2598,16 +3321,16 @@
                 return;
             }
             appState.inverters.splice(idx, 1);
-            try { localStorage.setItem('shamsi_inverters_v1', JSON.stringify(appState.inverters)); } catch (e) {}
+            persistAppDatabase();
             renderInverterBrandMenu();
             renderInverterGuide();
             renderAdminInvertersList();
-            showToast('تم حذف الإنفرتر من الدليل');
+            showToast('تم حذف الإنفرتر ومزامنة التحديث');
         }
 
         function resetInvertersToDefault() {
             appState.inverters = JSON.parse(JSON.stringify(DEFAULT_INVERTERS));
-            try { localStorage.setItem('shamsi_inverters_v1', JSON.stringify(appState.inverters)); } catch (e) {}
+            persistAppDatabase();
             renderInverterBrandMenu();
             renderInverterGuide();
             renderAdminInvertersList();
@@ -2616,7 +3339,7 @@
 
         // 7. Fault Codes Encyclopedia
         function updateFaultQuotaUI() {
-            const isPaid = appState.role === 'pro' || appState.role === 'admin';
+            const isPaid = appState.role === 'pro' || appState.role === 'admin' || Boolean(appState.permissions?.unlimitedFaults);
             const remaining = Math.max(0, 3 - appState.dailySearchCount);
             const pill = document.getElementById('faultQuotaPill');
             const homeBadge = document.getElementById('dailySearchRemainingBadge');
@@ -2649,7 +3372,7 @@
 
             const query = toEnDigits((document.getElementById('faultSearchInput')?.value || '').trim()).toLowerCase();
             const brand = document.getElementById('faultBrandFilter')?.value || 'all';
-            const isPaid = appState.role === 'pro' || appState.role === 'admin';
+            const isPaid = appState.role === 'pro' || appState.role === 'admin' || Boolean(appState.permissions?.unlimitedFaults);
             const isAdmin = appState.role === 'admin';
 
             if (!isPaid && consumeQuota && query) {
@@ -2777,7 +3500,7 @@
                 appState.faults.unshift({ code, brand, title, userAction, techAction });
                 showToast('تمت إضافة كود العطل الجديد');
             }
-            try { localStorage.setItem('shamsi_faults_v1', JSON.stringify(appState.faults)); } catch (e) {}
+            persistAppDatabase();
             closeFaultEditorModal();
             filterAndRenderFaults(false);
             if (appState.role === 'admin') renderAdminPanel();
@@ -2785,7 +3508,7 @@
 
         function deleteFaultItem(idx) {
             appState.faults.splice(idx, 1);
-            try { localStorage.setItem('shamsi_faults_v1', JSON.stringify(appState.faults)); } catch (e) {}
+            persistAppDatabase();
             filterAndRenderFaults(false);
             if (appState.role === 'admin') renderAdminPanel();
             showToast('تم حذف كود العطل');
@@ -2793,8 +3516,12 @@
 
         // 8. Directory of Shops & Workshops (With Ownership & Quota)
         function getMyOwnedShopIndex() {
-            if (appState.role !== 'shop' || !appState.ownerId) return -1;
-            return appState.shops.findIndex(s => s.ownerId === appState.ownerId || s.phone === appState.ownerId);
+            if (appState.role !== 'shop' && !appState.permissions?.manageShop) return -1;
+            if (!appState.ownerId && !appState.currentUserId) return -1;
+            return appState.shops.findIndex(s =>
+                (appState.currentUserId && s.ownerUserId === appState.currentUserId) ||
+                (appState.ownerId && (s.ownerId === appState.ownerId || s.phone === appState.ownerId))
+            );
         }
 
         function renderDirectoryList() {
@@ -2944,7 +3671,7 @@
                 return;
             }
             s.clicks = (s.clicks || 0) + 1;
-            try { localStorage.setItem('shamsi_shops_v1', JSON.stringify(appState.shops)); } catch (e) {}
+            persistAppDatabase();
         }
 
         function shareShopCard(idx) {
@@ -2962,7 +3689,7 @@
         function toggleMyShopOpenStatus(idx) {
             if (!appState.shops[idx]) return;
             appState.shops[idx].isOpen = appState.shops[idx].isOpen === false ? true : false;
-            try { localStorage.setItem('shamsi_shops_v1', JSON.stringify(appState.shops)); } catch (e) {}
+            persistAppDatabase();
             renderDirectoryList();
             showToast(appState.shops[idx].isOpen ? 'تم تحديث الحالة: مفتوح الآن' : 'تم تحديث الحالة: مغلق حالياً');
         }
@@ -2970,7 +3697,7 @@
         function claimShopOwnership(idx) {
             if (!appState.shops[idx] || !appState.ownerId) return;
             appState.shops[idx].ownerId = appState.ownerId;
-            try { localStorage.setItem('shamsi_shops_v1', JSON.stringify(appState.shops)); } catch (e) {}
+            persistAppDatabase();
             renderDirectoryList();
             showToast('تم ربط الورشة بحسابك بنجاح');
         }
@@ -3053,6 +3780,7 @@
             } else {
                 appState.shops.unshift({
                     id: 'shop_' + Date.now(),
+                    ownerUserId: appState.currentUserId || '',
                     ownerId: appState.role === 'shop' ? appState.ownerId : '',
                     name, city, phone, specialty, hours, promo, address,
                     isOpen: true,
@@ -3062,37 +3790,52 @@
                 showToast('تمت إضافة المحل إلى الدليل بنجاح');
             }
 
-            try { localStorage.setItem('shamsi_shops_v1', JSON.stringify(appState.shops)); } catch (e) {}
+            persistAppDatabase();
             closeAddShopModal();
             renderDirectoryList();
             if (appState.role === 'admin') renderAdminPanel();
         }
 
-        // 9. Packages Management & Home Sync
+        // 9. Subscription Packages Management & Home Rendering
         function renderHomePackages() {
             const grid = document.getElementById('homePackagesGrid');
             if (!grid) return;
 
             const activePkgs = appState.packages.filter(p => p.active !== false);
-            grid.innerHTML = activePkgs.map(p => {
-                const isPro = p.role === 'pro';
+            if (activePkgs.length === 0) {
+                grid.innerHTML = `<div class="col-span-full text-center py-6 text-xs text-slate-400">لا توجد باقات مفعّلة حالياً.</div>`;
+                return;
+            }
+
+            grid.innerHTML = activePkgs.map(pkg => {
+                const isPro = pkg.role === 'pro';
+                const isShop = pkg.role === 'shop';
+                const isCurrent = appState.role === pkg.role;
+                const accentBorder = isPro ? 'border-2 border-[#F59E0B]' : (isShop ? 'border border-[#10B981]/50' : 'border border-slate-200 dark:border-slate-800');
+                const badgeBg = isPro ? 'bg-[#F59E0B] text-[#0F172A]' : (isShop ? 'bg-[#10B981]/20 text-[#10B981]' : 'bg-slate-100 dark:bg-slate-800 text-slate-400');
+
                 return `
-                    <div class="rounded-2xl p-5 border ${isPro ? 'border-2 border-[#F59E0B] bg-amber-500/5' : 'border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/70'} flex flex-col justify-between space-y-4">
-                        <div class="space-y-2">
-                            <div class="flex items-center justify-between">
-                                <h3 class="font-black text-base text-slate-900 dark:text-white">${p.name}</h3>
-                                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black ${isPro ? 'bg-[#F59E0B] text-[#0F172A]' : 'bg-slate-200 dark:bg-slate-800 text-slate-500'}">${p.badge}</span>
+                    <div class="rounded-2xl p-5 bg-slate-50 dark:bg-slate-900/80 ${accentBorder} flex flex-col justify-between space-y-4">
+                        <div class="space-y-3">
+                            <div class="flex items-center justify-between gap-2">
+                                <h3 class="font-black text-sm text-slate-900 dark:text-white">${pkg.name}</h3>
+                                ${pkg.badge ? `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-black ${badgeBg}">${pkg.badge}</span>` : ''}
                             </div>
-                            <div class="flex items-baseline gap-1 pt-1">
-                                <strong class="text-2xl font-black text-[#F59E0B] en-digits">${p.currency}${p.price}</strong>
-                                <span class="text-xs text-slate-400">/ ${p.period}</span>
+                            <div class="flex items-baseline gap-1 en-digits">
+                                <strong class="text-2xl font-black ${isPro ? 'text-[#F59E0B]' : (isShop ? 'text-[#10B981]' : 'text-slate-900 dark:text-white')}">${pkg.currency}${pkg.price}</strong>
+                                <span class="text-xs text-slate-400 font-bold">/ ${pkg.period}</span>
                             </div>
-                            <ul class="space-y-1.5 pt-2 text-xs text-slate-600 dark:text-slate-300">
-                                ${(p.features || []).map(ft => `<li class="flex items-center gap-2"><i class="fa-solid fa-check text-[#10B981] text-[10px]"></i><span>${ft}</span></li>`).join('')}
+                            <ul class="space-y-1.5 text-xs text-slate-600 dark:text-slate-300 pt-2 border-t border-slate-200/70 dark:border-slate-800">
+                                ${(pkg.features || []).map(f => `
+                                    <li class="flex items-start gap-2">
+                                        <i class="fa-solid fa-circle-check text-[#10B981] mt-0.5 shrink-0 text-[11px]"></i>
+                                        <span>${f}</span>
+                                    </li>
+                                `).join('')}
                             </ul>
                         </div>
-                        <button type="button" onclick="previewPackageRole('${p.role}')" class="w-full py-2.5 rounded-xl ${isPro ? 'bg-[#F59E0B] text-[#0F172A]' : 'bg-slate-200 dark:bg-slate-800 text-slate-800 dark:text-white'} text-xs font-black transition">
-                            معاينة وتفعيل الباقة
+                        <button type="button" onclick="previewPackageRole('${pkg.role}')" class="w-full py-2.5 rounded-xl text-xs font-black transition ${isCurrent ? 'bg-slate-200 dark:bg-slate-800 text-slate-500' : (isPro ? 'bg-[#F59E0B] hover:bg-amber-400 text-[#0F172A]' : (isShop ? 'bg-[#10B981] hover:bg-emerald-400 text-[#0F172A]' : 'bg-slate-800 text-white'))}">
+                            ${isCurrent ? 'الباقة النشطة حالياً' : 'معاينة وتفعيل الباقة'}
                         </button>
                     </div>
                 `;
@@ -3104,52 +3847,56 @@
                 appState.ownerId = 'SHOP-2026';
             }
             changeUserRole(role);
-            showToast('تم تفعيل معاينة الباقة المختارة');
+            showToast('تم تفعيل وضع المعاينة للباقة المختارة');
         }
 
         function renderPackagesEditor() {
             const grid = document.getElementById('packagesEditorGrid');
-            const summary = document.getElementById('packagesAdminSummaryBar');
+            const summaryBar = document.getElementById('packagesAdminSummaryBar');
             if (!grid) return;
 
             const total = appState.packages.length;
             const activeCount = appState.packages.filter(p => p.active !== false).length;
-            if (summary) {
-                summary.innerHTML = `
+            const paidCount = appState.packages.filter(p => parseFloat(toEnDigits(p.price)) > 0).length;
+
+            if (summaryBar) {
+                summaryBar.innerHTML = `
                     <div class="p-2.5 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
                         <span class="text-[10px] text-slate-400 block">إجمالي الباقات</span>
-                        <strong class="text-base font-black en-digits">${total}</strong>
+                        <strong class="text-base font-black text-sky-400 en-digits">${total}</strong>
                     </div>
                     <div class="p-2.5 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
                         <span class="text-[10px] text-slate-400 block">الباقات المفعّلة</span>
                         <strong class="text-base font-black text-[#10B981] en-digits">${activeCount}</strong>
                     </div>
                     <div class="p-2.5 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
-                        <span class="text-[10px] text-slate-400 block">المعطّلة</span>
-                        <strong class="text-base font-black text-rose-400 en-digits">${total - activeCount}</strong>
+                        <span class="text-[10px] text-slate-400 block">الباقات المدفوعة</span>
+                        <strong class="text-base font-black text-[#F59E0B] en-digits">${paidCount}</strong>
                     </div>
                 `;
             }
 
-            grid.innerHTML = appState.packages.map((p, idx) => `
-                <div class="rounded-2xl p-4 border ${p.active !== false ? 'border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900' : 'border-rose-500/30 bg-rose-500/5 opacity-75'} space-y-3 flex flex-col justify-between">
+            grid.innerHTML = appState.packages.map((pkg, idx) => `
+                <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-900 border ${pkg.active !== false ? 'border-slate-200 dark:border-slate-800' : 'border-rose-500/30 opacity-70'} space-y-3 flex flex-col justify-between">
                     <div class="space-y-2">
                         <div class="flex items-center justify-between gap-2">
-                            <strong class="text-sm font-black text-slate-900 dark:text-white">${p.name}</strong>
-                            <div class="flex items-center gap-1">
-                                <button type="button" onclick="openPackageEditorModal(${idx})" class="w-7 h-7 rounded-lg bg-amber-500/15 text-[#F59E0B] flex items-center justify-center text-xs"><i class="fa-solid fa-pen"></i></button>
-                                <button type="button" onclick="deletePackageItem(${idx})" class="w-7 h-7 rounded-lg bg-rose-500/15 text-rose-500 flex items-center justify-center text-xs"><i class="fa-solid fa-trash-can"></i></button>
-                            </div>
-                        </div>
-                        <div class="flex items-center justify-between text-xs">
-                            <span class="font-black text-[#F59E0B] en-digits">${p.currency}${p.price} / ${p.period}</span>
-                            <button type="button" onclick="togglePackageActive(${idx})" class="px-2.5 py-0.5 rounded-full text-[10px] font-black ${p.active !== false ? 'bg-emerald-500/20 text-[#10B981]' : 'bg-rose-500/20 text-rose-400'}">
-                                ${p.active !== false ? 'مفعّلة' : 'معطّلة'}
+                            <strong class="text-sm font-black text-slate-900 dark:text-white">${pkg.name}</strong>
+                            <button type="button" onclick="togglePackageActive(${idx})" class="px-2 py-0.5 rounded-full text-[10px] font-black ${pkg.active !== false ? 'bg-emerald-500/20 text-[#10B981]' : 'bg-rose-500/20 text-rose-400'}">
+                                ${pkg.active !== false ? 'مفعّلة' : 'مخفية'}
                             </button>
                         </div>
-                        <ul class="space-y-1 text-[11px] text-slate-500 dark:text-slate-400 pt-1">
-                            ${(p.features || []).map(f => `<li>• ${f}</li>`).join('')}
+                        <div class="text-lg font-black text-[#F59E0B] en-digits">${pkg.currency}${pkg.price} <span class="text-xs text-slate-400 font-bold">/ ${pkg.period}</span></div>
+                        <ul class="space-y-1 text-[11px] text-slate-500 dark:text-slate-400">
+                            ${(pkg.features || []).map(f => `<li>• ${f}</li>`).join('')}
                         </ul>
+                    </div>
+                    <div class="flex items-center gap-2 pt-2 border-t border-slate-200 dark:border-slate-800">
+                        <button type="button" onclick="openPackageEditorModal(${idx})" class="flex-1 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-[#F59E0B] text-xs font-black">
+                            <i class="fa-solid fa-pen ml-1"></i> تعديل
+                        </button>
+                        <button type="button" onclick="deletePackageItem(${idx})" class="px-3 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-500 text-xs font-black">
+                            <i class="fa-solid fa-trash-can"></i>
+                        </button>
                     </div>
                 </div>
             `).join('');
@@ -3158,21 +3905,21 @@
         function openPackageEditorModal(idx = -1) {
             document.getElementById('editPkgIndex').value = String(idx);
             if (idx >= 0 && appState.packages[idx]) {
-                const p = appState.packages[idx];
-                document.getElementById('pkgModalTitle').textContent = 'تعديل بيانات الباقة';
-                document.getElementById('pkgFormName').value = p.name;
-                document.getElementById('pkgFormBadge').value = p.badge || '';
-                document.getElementById('pkgFormPrice').value = String(p.price);
-                document.getElementById('pkgFormCurrency').value = p.currency || '$';
-                document.getElementById('pkgFormPeriod').value = p.period || 'شهرياً';
-                document.getElementById('pkgFormRole').value = p.role || 'pro';
-                document.getElementById('pkgFormActive').checked = p.active !== false;
-                document.getElementById('pkgFormFeatures').value = (p.features || []).join('\n');
+                const pkg = appState.packages[idx];
+                document.getElementById('pkgModalTitle').textContent = 'تعديل باقة الاشتراك';
+                document.getElementById('pkgFormName').value = pkg.name || '';
+                document.getElementById('pkgFormBadge').value = pkg.badge || '';
+                document.getElementById('pkgFormPrice').value = String(pkg.price || '0');
+                document.getElementById('pkgFormCurrency').value = pkg.currency || '$';
+                document.getElementById('pkgFormPeriod').value = pkg.period || 'شهرياً';
+                document.getElementById('pkgFormRole').value = pkg.role || 'pro';
+                document.getElementById('pkgFormActive').checked = pkg.active !== false;
+                document.getElementById('pkgFormFeatures').value = (pkg.features || []).join('\n');
             } else {
                 document.getElementById('pkgModalTitle').textContent = 'إضافة باقة اشتراك جديدة';
                 document.getElementById('pkgFormName').value = '';
-                document.getElementById('pkgFormBadge').value = 'جديد';
-                document.getElementById('pkgFormPrice').value = '30';
+                document.getElementById('pkgFormBadge').value = 'مميزة';
+                document.getElementById('pkgFormPrice').value = '20';
                 document.getElementById('pkgFormCurrency').value = '$';
                 document.getElementById('pkgFormPeriod').value = 'شهرياً';
                 document.getElementById('pkgFormRole').value = 'pro';
@@ -3189,34 +3936,42 @@
         function savePackageFromModal() {
             const idx = parseInt(document.getElementById('editPkgIndex')?.value || '-1');
             const name = (document.getElementById('pkgFormName')?.value || '').trim();
-            const badge = (document.getElementById('pkgFormBadge')?.value || '').trim() || 'باقة';
+            const badge = (document.getElementById('pkgFormBadge')?.value || '').trim();
             const price = toEnDigits((document.getElementById('pkgFormPrice')?.value || '0').trim()) || '0';
             const currency = document.getElementById('pkgFormCurrency')?.value || '$';
             const period = document.getElementById('pkgFormPeriod')?.value || 'شهرياً';
             const role = document.getElementById('pkgFormRole')?.value || 'pro';
             const active = Boolean(document.getElementById('pkgFormActive')?.checked);
-            const features = (document.getElementById('pkgFormFeatures')?.value || '').split('\n').map(s => s.trim()).filter(Boolean);
+            const features = (document.getElementById('pkgFormFeatures')?.value || '')
+                .split('\n')
+                .map(s => s.trim())
+                .filter(Boolean);
 
             if (!name) {
                 showToast('يرجى إدخال اسم الباقة');
                 return;
             }
 
-            const item = { id: idx >= 0 ? appState.packages[idx].id : 'pkg_' + Date.now(), name, badge, price, currency, period, role, active, features };
-            if (idx >= 0) appState.packages[idx] = item;
-            else appState.packages.push(item);
+            const pkgObj = {
+                id: idx >= 0 ? appState.packages[idx].id : 'pkg_' + Date.now(),
+                name, badge, price, currency, period, role, active,
+                features: features.length > 0 ? features : ['وصول كامل لمزايا الباقة']
+            };
 
-            try { localStorage.setItem('shamsi_packages_v1', JSON.stringify(appState.packages)); } catch (e) {}
+            if (idx >= 0) appState.packages[idx] = pkgObj;
+            else appState.packages.push(pkgObj);
+
+            persistAppDatabase();
             closePackageEditorModal();
             renderHomePackages();
             renderPackagesEditor();
-            showToast('تم حفظ الباقة ومزامنتها مع الشاشة الرئيسية');
+            showToast('تم حفظ الباقة وتحديث الشاشة الرئيسية');
         }
 
         function togglePackageActive(idx) {
             if (!appState.packages[idx]) return;
             appState.packages[idx].active = appState.packages[idx].active === false ? true : false;
-            try { localStorage.setItem('shamsi_packages_v1', JSON.stringify(appState.packages)); } catch (e) {}
+            persistAppDatabase();
             renderHomePackages();
             renderPackagesEditor();
         }
@@ -3227,7 +3982,7 @@
                 return;
             }
             appState.packages.splice(idx, 1);
-            try { localStorage.setItem('shamsi_packages_v1', JSON.stringify(appState.packages)); } catch (e) {}
+            persistAppDatabase();
             renderHomePackages();
             renderPackagesEditor();
             showToast('تم حذف الباقة');
@@ -3235,17 +3990,299 @@
 
         function resetPackagesToDefault() {
             appState.packages = JSON.parse(JSON.stringify(DEFAULT_PACKAGES));
-            try { localStorage.setItem('shamsi_packages_v1', JSON.stringify(appState.packages)); } catch (e) {}
+            persistAppDatabase();
             renderHomePackages();
             renderPackagesEditor();
             showToast('تمت استعادة الباقات الافتراضية');
         }
 
-        // 10. Admin Dashboard Panel
+        // 10. Users & Permissions Management (Relational Table CRUD)
+        function renderUsersManagementTable() {
+            const tbody = document.getElementById('usersManagementTbody');
+            const statsBar = document.getElementById('usersSummaryStatsBar');
+            if (!tbody) return;
+
+            const q = toEnDigits((document.getElementById('usersSearchInput')?.value || '').trim()).toLowerCase();
+            const roleFilter = document.getElementById('usersRoleFilter')?.value || 'all';
+
+            const totalUsers = appState.users.length;
+            const activeUsers = appState.users.filter(u => u.active).length;
+            const proUsers = appState.users.filter(u => u.role === 'pro').length;
+            const shopUsers = appState.users.filter(u => u.role === 'shop').length;
+
+            if (statsBar) {
+                statsBar.innerHTML = `
+                    <div class="p-2.5 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+                        <span class="text-[10px] text-slate-400 block">إجمالي المستخدمين</span>
+                        <strong class="text-base font-black text-sky-400 en-digits">${totalUsers}</strong>
+                    </div>
+                    <div class="p-2.5 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+                        <span class="text-[10px] text-slate-400 block">الحسابات النشطة</span>
+                        <strong class="text-base font-black text-[#10B981] en-digits">${activeUsers}</strong>
+                    </div>
+                    <div class="p-2.5 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+                        <span class="text-[10px] text-slate-400 block">مهندسون PRO</span>
+                        <strong class="text-base font-black text-[#F59E0B] en-digits">${proUsers}</strong>
+                    </div>
+                    <div class="p-2.5 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+                        <span class="text-[10px] text-slate-400 block">أصحاب الورش</span>
+                        <strong class="text-base font-black text-purple-400 en-digits">${shopUsers}</strong>
+                    </div>
+                `;
+            }
+
+            const roleLabels = {
+                admin: { text: 'مدير النظام', cls: 'bg-rose-500/15 text-rose-400 border-rose-500/30' },
+                pro: { text: 'مهندس PRO', cls: 'bg-amber-500/15 text-[#F59E0B] border-amber-500/30' },
+                shop: { text: 'صاحب ورشة / محل', cls: 'bg-emerald-500/15 text-[#10B981] border-emerald-500/30' },
+                free: { text: 'مستخدم مجاني', cls: 'bg-slate-500/15 text-slate-400 border-slate-500/30' }
+            };
+
+            const filtered = appState.users.filter(u => {
+                const matchRole = roleFilter === 'all'
+                    ? true
+                    : (roleFilter === 'pending' ? (!u.active || u.isPendingApproval) : u.role === roleFilter);
+                const matchQ = !q || u.name.toLowerCase().includes(q) || toEnDigits(u.loginCode).toLowerCase().includes(q) || toEnDigits(u.phone || '').includes(q);
+                return matchRole && matchQ;
+            });
+
+            const pendingCount = appState.users.filter(u => !u.active || u.isPendingApproval).length;
+            const pendingBanner = document.getElementById('pendingRegistrationsBanner');
+            const pendingTxt = document.getElementById('pendingRegistrationsText');
+            if (pendingBanner) {
+                pendingBanner.classList.toggle('hidden', pendingCount === 0);
+                if (pendingTxt && pendingCount > 0) {
+                    pendingTxt.textContent = `يوجد (${pendingCount}) طلب تسجيل جديد بانتظار التفعيل من الإدارة`;
+                }
+            }
+
+            tbody.innerHTML = filtered.map(u => {
+                const rBadge = roleLabels[u.role] || roleLabels.free;
+                const p = u.permissions || {};
+                const permChips = [
+                    p.designPro ? '<span class="px-1.5 py-0.5 rounded bg-amber-500/15 text-[#F59E0B] text-[10px]">مصمم PRO</span>' : '',
+                    p.exportPdf ? '<span class="px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-400 text-[10px]">PDF</span>' : '',
+                    p.unlimitedFaults ? '<span class="px-1.5 py-0.5 rounded bg-purple-500/15 text-purple-400 text-[10px]">أعطال كاملة</span>' : '',
+                    p.manageShop ? '<span class="px-1.5 py-0.5 rounded bg-emerald-500/15 text-[#10B981] text-[10px]">إدارة ورشة</span>' : '',
+                    p.systemAdmin ? '<span class="px-1.5 py-0.5 rounded bg-rose-500/15 text-rose-400 text-[10px]">إدارة شاملة</span>' : ''
+                ].filter(Boolean).join(' ') || '<span class="text-[10px] text-slate-400">صلاحيات أساسية</span>';
+
+                // Relational foreign-key links (Shops & Projects owned by this user)
+                const linkedShop = appState.shops.find(s => s.ownerUserId === u.id || s.ownerId === u.loginCode || s.phone === u.loginCode);
+                const linkedProjectsCount = appState.savedProjects.filter(pr => pr.userId === u.id).length;
+
+                return `
+                    <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-900/50 transition">
+                        <td class="py-2.5 px-2">
+                            <strong class="block text-xs font-black text-slate-900 dark:text-white">${u.name}</strong>
+                            <span class="text-[11px] font-bold text-slate-400 en-digits"><i class="fa-solid fa-key text-[9px] ml-1 text-[#F59E0B]"></i>${u.loginCode} ${u.phone ? `| ${u.phone}` : ''}</span>
+                            ${u.paymentRef ? `<span class="block text-[10px] text-amber-400 mt-0.5">حوالة/ملاحظة: ${u.paymentRef}</span>` : ''}
+                        </td>
+                        <td class="py-2.5 px-2">
+                            <span class="px-2 py-0.5 rounded-md border text-[10px] font-black ${rBadge.cls}">${rBadge.text}</span>
+                            <span class="block text-[10px] text-slate-400 mt-1 en-digits">ينتهي: ${u.expiresAt || 'غير محدد'}</span>
+                        </td>
+                        <td class="py-2.5 px-2">
+                            <div class="flex flex-wrap gap-1 max-w-[210px]">${permChips}</div>
+                        </td>
+                        <td class="py-2.5 px-2 text-[11px]">
+                            ${linkedShop ? `<span class="block text-[#10B981] font-bold"><i class="fa-solid fa-store ml-1"></i>${linkedShop.name}</span>` : ''}
+                            <span class="text-slate-400 en-digits">مشاريع: ${linkedProjectsCount}</span>
+                        </td>
+                        <td class="py-2.5 px-2 text-center">
+                            <button type="button" onclick="toggleUserActiveStatus('${u.id}')" class="px-2.5 py-1 rounded-full text-[10px] font-black ${u.active ? 'bg-emerald-500/20 text-[#10B981]' : 'bg-amber-500/20 text-[#F59E0B] border border-amber-500/40'}">
+                                ${u.active ? 'نشط' : 'تفعيل الآن'}
+                            </button>
+                        </td>
+                        <td class="py-2.5 px-2 text-center">
+                            <div class="flex items-center justify-center gap-1">
+                                <button type="button" onclick="openUserEditorModal('${u.id}')" title="تعديل الصلاحيات" class="w-7 h-7 rounded-lg bg-amber-500/15 text-[#F59E0B] flex items-center justify-center text-xs"><i class="fa-solid fa-pen"></i></button>
+                                <button type="button" onclick="deleteUserAccount('${u.id}')" title="حذف المستخدم" class="w-7 h-7 rounded-lg bg-rose-500/15 text-rose-500 flex items-center justify-center text-xs"><i class="fa-solid fa-trash-can"></i></button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function filterPendingUsersOnly() {
+            const sel = document.getElementById('usersRoleFilter');
+            if (sel) sel.value = 'pending';
+            renderUsersManagementTable();
+        }
+
+        function toggleUserActiveStatus(userId) {
+            const u = appState.users.find(x => x.id === userId);
+            if (!u) return;
+            if (u.id === appState.currentUserId) {
+                showToast('لا يمكنك إيقاف حسابك النشط حالياً');
+                return;
+            }
+            u.active = !u.active;
+            if (u.active) u.isPendingApproval = false;
+            persistAppDatabase();
+            renderUsersManagementTable();
+            showToast(u.active ? 'تم تفعيل حساب المستخدم بنجاح' : 'تم إيقاف حساب المستخدم');
+        }
+
+        function applyDefaultPermissionsForRole(role) {
+            const setCb = (id, val) => { const el = document.getElementById(id); if (el) el.checked = val; };
+            if (role === 'admin') {
+                setCb('permDesignPro', true);
+                setCb('permExportPdf', true);
+                setCb('permUnlimitedFaults', true);
+                setCb('permManageShop', true);
+                setCb('permSystemAdmin', true);
+            } else if (role === 'pro') {
+                setCb('permDesignPro', true);
+                setCb('permExportPdf', true);
+                setCb('permUnlimitedFaults', true);
+                setCb('permManageShop', false);
+                setCb('permSystemAdmin', false);
+            } else if (role === 'shop') {
+                setCb('permDesignPro', false);
+                setCb('permExportPdf', false);
+                setCb('permUnlimitedFaults', false);
+                setCb('permManageShop', true);
+                setCb('permSystemAdmin', false);
+            } else {
+                setCb('permDesignPro', false);
+                setCb('permExportPdf', false);
+                setCb('permUnlimitedFaults', false);
+                setCb('permManageShop', false);
+                setCb('permSystemAdmin', false);
+            }
+        }
+
+        function openUserEditorModal(userId = '') {
+            document.getElementById('editUserId').value = userId;
+            if (userId) {
+                const u = appState.users.find(x => x.id === userId);
+                if (!u) return;
+                document.getElementById('userModalTitle').textContent = 'تعديل بيانات المستخدم والصلاحيات';
+                document.getElementById('userFormName').value = u.name;
+                document.getElementById('userFormLoginCode').value = u.loginCode;
+                document.getElementById('userFormRole').value = u.role;
+                document.getElementById('userFormExpiry').value = u.expiresAt || '2027-12-31';
+                document.getElementById('userFormActive').checked = Boolean(u.active);
+                const p = u.permissions || {};
+                document.getElementById('permDesignPro').checked = Boolean(p.designPro);
+                document.getElementById('permExportPdf').checked = Boolean(p.exportPdf);
+                document.getElementById('permUnlimitedFaults').checked = Boolean(p.unlimitedFaults);
+                document.getElementById('permManageShop').checked = Boolean(p.manageShop);
+                document.getElementById('permSystemAdmin').checked = Boolean(p.systemAdmin);
+            } else {
+                document.getElementById('userModalTitle').textContent = 'إضافة مستخدم وتحديد الصلاحيات';
+                document.getElementById('userFormName').value = '';
+                document.getElementById('userFormLoginCode').value = 'PRO-' + Math.floor(1000 + Math.random() * 9000);
+                document.getElementById('userFormRole').value = 'pro';
+                document.getElementById('userFormExpiry').value = '2027-12-31';
+                document.getElementById('userFormActive').checked = true;
+                applyDefaultPermissionsForRole('pro');
+            }
+            document.getElementById('userEditorModal')?.classList.remove('hidden');
+        }
+
+        function closeUserEditorModal() {
+            document.getElementById('userEditorModal')?.classList.add('hidden');
+        }
+
+        function saveUserFromModal() {
+            const editId = (document.getElementById('editUserId')?.value || '').trim();
+            const name = (document.getElementById('userFormName')?.value || '').trim();
+            const loginCode = toEnDigits((document.getElementById('userFormLoginCode')?.value || '').trim()).toUpperCase();
+            const role = document.getElementById('userFormRole')?.value || 'free';
+            const expiresAt = document.getElementById('userFormExpiry')?.value || '2027-12-31';
+            const active = Boolean(document.getElementById('userFormActive')?.checked);
+            const permissions = {
+                designPro: Boolean(document.getElementById('permDesignPro')?.checked),
+                exportPdf: Boolean(document.getElementById('permExportPdf')?.checked),
+                unlimitedFaults: Boolean(document.getElementById('permUnlimitedFaults')?.checked),
+                manageShop: Boolean(document.getElementById('permManageShop')?.checked),
+                systemAdmin: Boolean(document.getElementById('permSystemAdmin')?.checked)
+            };
+
+            if (!name || !loginCode) {
+                showToast('يرجى إدخال اسم المستخدم وكود الدخول');
+                return;
+            }
+
+            const duplicate = appState.users.find(u => toEnDigits(u.loginCode).toUpperCase() === loginCode && u.id !== editId);
+            if (duplicate) {
+                showToast('كود الدخول مستخدم بالفعل لحساب آخر');
+                return;
+            }
+
+            if (editId) {
+                const idx = appState.users.findIndex(u => u.id === editId);
+                if (idx >= 0) {
+                    const oldCode = appState.users[idx].loginCode;
+                    appState.users[idx] = { ...appState.users[idx], name, loginCode, role, expiresAt, active, permissions };
+                    if (active) appState.users[idx].isPendingApproval = false;
+                    // Relational cascade update to linked shop ownerId
+                    appState.shops.forEach(s => {
+                        if (s.ownerUserId === editId || s.ownerId === oldCode) {
+                            s.ownerUserId = editId;
+                            s.ownerId = loginCode;
+                        }
+                    });
+                    showToast('تم تحديث بيانات المستخدم وصلاحياته');
+                }
+            } else {
+                const newId = 'usr_' + Date.now();
+                appState.users.unshift({ id: newId, name, loginCode, role, packageId: role, active, expiresAt, permissions });
+                showToast('تمت إضافة المستخدم الجديد بنجاح');
+            }
+
+            persistAppDatabase();
+            closeUserEditorModal();
+            renderUsersManagementTable();
+            renderAdminPanel();
+        }
+
+        function deleteUserAccount(userId) {
+            if (userId === appState.currentUserId) {
+                showToast('لا يمكنك حذف حساب المدير الحالي');
+                return;
+            }
+            const idx = appState.users.findIndex(x => x.id === userId);
+            if (idx < 0) return;
+            const removedUser = appState.users[idx];
+            appState.users.splice(idx, 1);
+            // Relational cleanup: unlink shop ownership if deleted
+            appState.shops.forEach(s => {
+                if (s.ownerUserId === userId || s.ownerId === removedUser.loginCode) {
+                    s.ownerUserId = '';
+                    s.ownerId = '';
+                }
+            });
+            persistAppDatabase();
+            renderUsersManagementTable();
+            renderAdminPanel();
+            showToast('تم حذف المستخدم وفك ارتباط كياناته');
+        }
+
+        function exportRelationalDatabaseJson() {
+            const payload = ShamsiDB.load();
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `shamsi_pro_db_${new Date().toISOString().slice(0, 10)}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('تم تصدير نسخة قاعدة البيانات العلائقية JSON');
+        }
+
+        // 11. Admin Dashboard Panel
         function renderAdminPanel() {
+            const uStat = document.getElementById('adminTotalUsersStat');
             const fStat = document.getElementById('adminTotalFaultsStat');
             const sStat = document.getElementById('adminTotalShopsStat');
             const pStat = document.getElementById('adminSavedProjectsStat');
+            if (uStat) uStat.textContent = String(appState.users.length);
             if (fStat) fStat.textContent = String(appState.faults.length);
             if (sStat) sStat.textContent = String(appState.shops.length);
             if (pStat) pStat.textContent = String(appState.savedProjects.length);
@@ -3300,7 +4337,7 @@
         function toggleShopVerify(idx) {
             if (!appState.shops[idx]) return;
             appState.shops[idx].verified = !appState.shops[idx].verified;
-            try { localStorage.setItem('shamsi_shops_v1', JSON.stringify(appState.shops)); } catch (e) {}
+            persistAppDatabase();
             renderAdminPanel();
             renderDirectoryList();
             showToast(appState.shops[idx].verified ? 'تم توثيق المحل بشارة زرقاء' : 'تم إلغاء شارة التوثيق');
@@ -3308,11 +4345,23 @@
 
         function deleteShopItem(idx) {
             appState.shops.splice(idx, 1);
-            try { localStorage.setItem('shamsi_shops_v1', JSON.stringify(appState.shops)); } catch (e) {}
+            persistAppDatabase();
             renderAdminPanel();
             renderDirectoryList();
             showToast('تم حذف المحل من الدليل');
         }
+
+        // Expose state & renderers globally for real-time cloud listeners
+        window.appState = appState;
+        window.renderUsersManagementTable = renderUsersManagementTable;
+        window.renderAdminPanel = renderAdminPanel;
+        window.renderHomePackages = renderHomePackages;
+        window.renderPackagesEditor = renderPackagesEditor;
+        window.renderDirectoryList = renderDirectoryList;
+        window.filterAndRenderFaults = filterAndRenderFaults;
+        window.renderInverterBrandMenu = renderInverterBrandMenu;
+        window.renderInverterGuide = renderInverterGuide;
+        window.renderSavedProjectsList = renderSavedProjectsList;
 
         // 11. App Initialization on Load
         window.onload = function () {
