@@ -310,7 +310,7 @@
                     <div class="flex items-center gap-2 mt-0.5">
                         <span class="text-[10px] text-slate-400">منصة الطاقة الشمسية والهندسة</span>
                         <span id="cloudSyncStatusBadge" class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-slate-800/90 border border-slate-700 text-[9px] font-bold text-amber-400">
-                            <span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span> جاري الربط السحابي...
+                            <span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span> جاري الاتصال...
                         </span>
                     </div>
                 </div>
@@ -1778,13 +1778,13 @@
             if (badge) {
                 if (state === 'online') {
                     badge.className = 'inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/30 text-[9px] font-bold text-[#10B981]';
-                    badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-[#10B981] animate-pulse"></span> ${label || 'متصل بـ Cloudflare D1'}`;
+                    badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-[#10B981] animate-pulse"></span> متصل`;
                 } else if (state === 'syncing') {
                     badge.className = 'inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-amber-500/15 border border-amber-500/30 text-[9px] font-bold text-[#F59E0B]';
-                    badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-[#F59E0B] animate-ping"></span> ${label || 'مزامنة D1...'}`;
+                    badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-[#F59E0B] animate-ping"></span> جاري المزامنة...`;
                 } else {
                     badge.className = 'inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-slate-800/90 border border-slate-700 text-[9px] font-bold text-slate-400';
-                    badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span> ${label || 'وضع محلي (أضف رابط Worker)'}`;
+                    badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span> غير متصل`;
                 }
             }
             if (adminTag) {
