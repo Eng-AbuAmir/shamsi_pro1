@@ -1,8 +1,0 @@
-name = "shamsi-api"
-   main = "index.js"
-   compatibility_date = "2024-12-01"
-
-   [[d1_databases]]
-   binding = "DB"
-   database_name = "shamsi-pro-db"
-   database_id = "b1efacab-004d-426b-a5fd-eb28402facd2"
