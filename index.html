@@ -1272,6 +1272,108 @@
                 </div>
                 <div id="adminShopsManageList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
             </div>
+
+            <!-- Section C: إعدادات الربط السحابي (Cloudflare Workers + D1 Database) -->
+            <div id="adminCloudConfigSection" class="bg-white dark:bg-[#0F172A] rounded-2xl sm:rounded-3xl p-4 sm:p-6 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-3">
+                    <div>
+                        <span class="text-[11px] font-extrabold text-[#F59E0B] block">مزامنة الأجهزة وقاعدة بيانات D1</span>
+                        <h3 class="text-base sm:text-lg font-black text-slate-900 dark:text-white">إعدادات الاتصال السحابي (Cloudflare Workers + D1)</h3>
+                    </div>
+                    <span id="adminCloudConnectionTag" class="px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-xs font-extrabold text-slate-400">غير مربوط بعد</span>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+                    <div class="sm:col-span-8">
+                        <label class="block text-[11px] font-bold text-slate-400 mb-1">رابط خدمة Cloudflare Worker API</label>
+                        <input type="text" dir="ltr" id="cfWorkerUrlInput" placeholder="https://shamsi-api.your-account.workers.dev" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs font-mono text-left en-digits" />
+                    </div>
+                    <div class="sm:col-span-4">
+                        <label class="block text-[11px] font-bold text-slate-400 mb-1">مفتاح الحماية (API Token - اختياري)</label>
+                        <input type="text" dir="ltr" id="cfWorkerTokenInput" placeholder="shamsi_secret_2026" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs font-mono text-left en-digits" />
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" onclick="saveCloudflareWorkerConfig()" class="px-4 py-2.5 rounded-xl bg-[#F59E0B] hover:bg-amber-400 text-[#0F172A] text-xs font-black">
+                        <i class="fa-solid fa-cloud-arrow-up ml-1"></i> حفظ والاتصال بـ Cloudflare D1
+                    </button>
+                    <button type="button" onclick="syncNowWithCloudflare()" class="px-3.5 py-2.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-[#10B981] text-xs font-black">
+                        <i class="fa-solid fa-rotate ml-1"></i> مزامنة فورية الآن
+                    </button>
+                    <button type="button" onclick="clearCloudflareWorkerConfig()" class="px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-extrabold">
+                        مسح الإعدادات
+                    </button>
+                </div>
+
+                <!-- Ready-to-copy Cloudflare Worker + D1 Setup Guide -->
+                <details class="rounded-2xl bg-slate-50 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 p-3.5 text-xs space-y-2.5">
+                    <summary class="cursor-pointer font-black text-sky-400 flex items-center justify-between">
+                        <span><i class="fa-solid fa-code ml-1.5"></i> عرض كود Cloudflare Worker وأوامر إنشاء جدول D1 (للنسخ المباشر)</span>
+                        <span class="text-[10px] text-slate-400">اضغط للفتح</span>
+                    </summary>
+                    <div class="pt-2 space-y-2.5 text-slate-600 dark:text-slate-300">
+                        <div>
+                            <div class="flex items-center justify-between mb-1">
+                                <strong class="text-[11px] text-[#10B981]">1. أمر SQL لإنشاء الجدول في قاعدة بيانات D1 (قسم Console):</strong>
+                                <button type="button" onclick="copyTextFromEl('cfD1SqlSnippet')" class="text-[11px] text-[#F59E0B] font-black hover:underline">نسخ SQL</button>
+                            </div>
+                            <pre id="cfD1SqlSnippet" dir="ltr" class="p-2.5 rounded-xl bg-slate-950 text-emerald-300 text-[11px] font-mono overflow-x-auto en-digits">CREATE TABLE IF NOT EXISTS shamsi_tables (
+  table_name TEXT PRIMARY KEY,
+  items_json TEXT NOT NULL,
+  updated_at INTEGER NOT NULL
+);</pre>
+                        </div>
+                        <div>
+                            <div class="flex items-center justify-between mb-1">
+                                <strong class="text-[11px] text-[#F59E0B]">2. كود Worker.js (اربط متغير البيئة DB بقاعدة D1):</strong>
+                                <button type="button" onclick="copyTextFromEl('cfWorkerCodeSnippet')" class="text-[11px] text-[#F59E0B] font-black hover:underline">نسخ كود Worker</button>
+                            </div>
+                            <pre id="cfWorkerCodeSnippet" dir="ltr" class="p-2.5 rounded-xl bg-slate-950 text-sky-300 text-[11px] font-mono overflow-x-auto en-digits">export default {
+  async fetch(request, env) {
+    const cors = {
+      "Access-Control-Allow-Origin": "*",
+      "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+      "Access-Control-Allow-Headers": "Content-Type, Authorization",
+      "Content-Type": "application/json"
+    };
+    if (request.method === "OPTIONS") return new Response(null, { headers: cors });
+
+    if (env.API_TOKEN) {
+      const auth = request.headers.get("Authorization") || "";
+      if (auth !== `Bearer ${env.API_TOKEN}`) {
+        return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401, headers: cors });
+      }
+    }
+
+    if (request.method === "GET") {
+      const { results } = await env.DB.prepare("SELECT table_name, items_json, updated_at FROM shamsi_tables").all();
+      const tables = {};
+      for (const row of results || []) {
+        tables[row.table_name] = JSON.parse(row.items_json || "[]");
+      }
+      return new Response(JSON.stringify({ ok: true, tables }), { headers: cors });
+    }
+
+    if (request.method === "POST") {
+      const body = await request.json();
+      const tables = body.tables || {};
+      const now = Date.now();
+      for (const [name, items] of Object.entries(tables)) {
+        await env.DB.prepare(
+          "INSERT INTO shamsi_tables (table_name, items_json, updated_at) VALUES (?1, ?2, ?3) ON CONFLICT(table_name) DO UPDATE SET items_json = excluded.items_json, updated_at = excluded.updated_at"
+        ).bind(name, JSON.stringify(items), now).run();
+      }
+      return new Response(JSON.stringify({ ok: true, updatedAt: now }), { headers: cors });
+    }
+
+    return new Response("Method Not Allowed", { status: 405, headers: cors });
+  }
+};</pre>
+                        </div>
+                    </div>
+                </details>
+            </div>
         </section>
 
     </main>
@@ -1646,154 +1748,165 @@
     </div>
 
     <!-- ===================================================================== -->
-    <!-- REAL-TIME CLOUD DATABASE SYNC MODULE (FIRESTORE)                      -->
+    <!-- CLOUDFLARE WORKERS + D1 DATABASE SYNC ENGINE                          -->
     <!-- ===================================================================== -->
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot, getDocs } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    <script>
+        // ضع رابط Cloudflare Worker الخاص بك هنا ليعمل تلقائياً على جميع الهواتف والأجهزة دون إعداد يدوي:
+        const EMBEDDED_CF_WORKER_URL = "https://shamsi-pro1.shamsi-pro1.workers.dev/";
+        const EMBEDDED_CF_API_TOKEN = "";
+
+        function resolveCloudflareConfig() {
+            if (EMBEDDED_CF_WORKER_URL) {
+                return { url: EMBEDDED_CF_WORKER_URL.replace(/\/+$/, ''), token: EMBEDDED_CF_API_TOKEN || '' };
+            }
+            try {
+                const saved = JSON.parse(localStorage.getItem('shamsi_cf_worker_config_v1') || 'null');
+                if (saved && saved.url) {
+                    return { url: String(saved.url).replace(/\/+$/, ''), token: saved.token || '' };
+                }
+            } catch (e) {}
+            return null;
+        }
 
         function setCloudStatusUI(state, label) {
             const badge = document.getElementById('cloudSyncStatusBadge');
-            if (!badge) return;
-            if (state === 'online') {
-                badge.className = 'inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/30 text-[9px] font-bold text-[#10B981]';
-                badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-[#10B981] animate-pulse"></span> ${label || 'مزامنة سحابية نشطة'}`;
-            } else if (state === 'syncing') {
-                badge.className = 'inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-sky-500/15 border border-sky-500/30 text-[9px] font-bold text-sky-400';
-                badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-sky-400 animate-ping"></span> ${label || 'جاري المزامنة...'}`;
-            } else {
-                badge.className = 'inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-slate-800/90 border border-slate-700 text-[9px] font-bold text-slate-400';
-                badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span> ${label || 'وضع محلي (Offline)'}`;
+            const adminTag = document.getElementById('adminCloudConnectionTag');
+            if (badge) {
+                if (state === 'online') {
+                    badge.className = 'inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/30 text-[9px] font-bold text-[#10B981]';
+                    badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-[#10B981] animate-pulse"></span> ${label || 'متصل بـ Cloudflare D1'}`;
+                } else if (state === 'syncing') {
+                    badge.className = 'inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-amber-500/15 border border-amber-500/30 text-[9px] font-bold text-[#F59E0B]';
+                    badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-[#F59E0B] animate-ping"></span> ${label || 'مزامنة D1...'}`;
+                } else {
+                    badge.className = 'inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-slate-800/90 border border-slate-700 text-[9px] font-bold text-slate-400';
+                    badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span> ${label || 'وضع محلي (أضف رابط Worker)'}`;
+                }
+            }
+            if (adminTag) {
+                adminTag.textContent = state === 'online' ? 'متصل بـ Cloudflare D1 ✓' : (label || 'غير مربوط بعد');
+                adminTag.className = state === 'online'
+                    ? 'px-3 py-1 rounded-full bg-emerald-500/15 text-xs font-black text-[#10B981]'
+                    : 'px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-xs font-extrabold text-slate-400';
             }
         }
 
-        async function initCloudDatabaseSync() {
+        let _cfSyncInProgress = false;
+        let _cfPollTimer = null;
+
+        window.pullAllTablesFromCloudflare = async function (silent = true) {
+            const cfg = resolveCloudflareConfig();
+            if (!cfg || _cfSyncInProgress) return false;
+            _cfSyncInProgress = true;
+            if (!silent) setCloudStatusUI('syncing', 'جلب من D1...');
             try {
-                if (typeof __firebase_config === 'undefined' || !__firebase_config) {
-                    setCloudStatusUI('offline', 'وضع محلي (بدون إعدادات سحابية)');
-                    return;
-                }
+                const headers = { 'Accept': 'application/json' };
+                if (cfg.token) headers['Authorization'] = `Bearer ${cfg.token}`;
 
-                const firebaseConfig = typeof __firebase_config === 'string' ? JSON.parse(__firebase_config) : __firebase_config;
-                const appId = typeof __app_id !== 'undefined' ? __app_id : 'shamsi-pro-app';
+                const res = await fetch(cfg.url, { method: 'GET', headers });
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const data = await res.json();
 
-                const app = initializeApp(firebaseConfig);
-                const auth = getAuth(app);
-                const db = getFirestore(app);
-
-                // RULE 3: Authenticate FIRST before any Firestore operation
-                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-                    await signInWithCustomToken(auth, __initial_auth_token);
-                } else {
-                    await signInAnonymously(auth);
-                }
-
-                const user = auth.currentUser;
-                if (!user) {
-                    setCloudStatusUI('offline', 'تعذر التحقق السحابي');
-                    return;
-                }
-
-                // Helper for RULE 1 strict public paths: /artifacts/{appId}/public/data/{collectionName}
-                const getPublicCol = (colName) => collection(db, 'artifacts', appId, 'public', 'data', colName);
-                const getPublicDoc = (colName, docId) => doc(db, 'artifacts', appId, 'public', 'data', colName, String(docId));
-
-                // Ensure every row has a stable unique ID
-                const ensureIds = (arr, prefix) => arr.map((item, idx) => ({
-                    ...item,
-                    _docId: String(item.id || `${prefix}_${idx}_${(item.code || item.name || '').replace(/[^a-zA-Z0-9\u0600-\u06FF]/g, '').slice(0, 16)}`)
-                }));
-
-                // Seed initial cloud tables ONLY if empty on server
-                const tablesConfig = [
-                    { name: 'users', stateKey: 'users', prefix: 'usr', onSync: () => { if (window.appState?.role === 'admin') { window.renderUsersManagementTable?.(); window.renderAdminPanel?.(); } } },
-                    { name: 'packages', stateKey: 'packages', prefix: 'pkg', onSync: () => { window.renderHomePackages?.(); if (window.appState?.role === 'admin') window.renderPackagesEditor?.(); } },
-                    { name: 'shops', stateKey: 'shops', prefix: 'shop', onSync: () => { window.renderDirectoryList?.(); if (window.appState?.role === 'admin') window.renderAdminPanel?.(); } },
-                    { name: 'faults', stateKey: 'faults', prefix: 'flt', onSync: () => { window.filterAndRenderFaults?.(false); if (window.appState?.role === 'admin') window.renderAdminPanel?.(); } },
-                    { name: 'inverters', stateKey: 'inverters', prefix: 'inv', onSync: () => { window.renderInverterBrandMenu?.(); window.renderInverterGuide?.(); if (window.appState?.role === 'admin') window.renderAdminPanel?.(); } },
-                    { name: 'projects', stateKey: 'savedProjects', prefix: 'proj', onSync: () => { window.renderSavedProjectsList?.(); if (window.appState?.role === 'admin') window.renderAdminPanel?.(); } }
-                ];
-
-                let isApplyingRemote = false;
-
-                for (const tbl of tablesConfig) {
-                    const colRef = getPublicCol(tbl.name);
-                    const snap = await getDocs(colRef);
-                    if (snap.empty && Array.isArray(window.appState?.[tbl.stateKey]) && window.appState[tbl.stateKey].length > 0) {
-                        const seededItems = ensureIds(window.appState[tbl.stateKey], tbl.prefix);
-                        window.appState[tbl.stateKey] = seededItems;
-                        for (const item of seededItems) {
-                            await setDoc(getPublicDoc(tbl.name, item._docId), item);
-                        }
+                if (data && data.ok && data.tables && window.appState) {
+                    const t = data.tables;
+                    const hasRemoteData = Object.keys(t).length > 0;
+                    if (!hasRemoteData) {
+                        // First time: seed D1 with current local tables
+                        _cfSyncInProgress = false;
+                        await window.pushAllTablesToCloud();
+                        return true;
                     }
+                    if (Array.isArray(t.users)) window.appState.users = t.users;
+                    if (Array.isArray(t.packages)) window.appState.packages = t.packages;
+                    if (Array.isArray(t.shops)) window.appState.shops = t.shops;
+                    if (Array.isArray(t.faults)) window.appState.faults = t.faults;
+                    if (Array.isArray(t.inverters)) window.appState.inverters = t.inverters;
+                    if (Array.isArray(t.projects)) window.appState.savedProjects = t.projects;
 
-                    // Subscribe to real-time updates (RULE 2: Simple collection query, sort in memory)
-                    onSnapshot(colRef, (querySnapshot) => {
-                        const remoteList = [];
-                        querySnapshot.forEach((docSnap) => {
-                            const data = docSnap.data();
-                            if (data) remoteList.push({ ...data, _docId: docSnap.id });
-                        });
-
-                        // Sort by orderIndex if present to keep consistent ordering
-                        remoteList.sort((a, b) => (Number(a._order ?? 9999) - Number(b._order ?? 9999)));
-
-                        if (window.appState && (remoteList.length > 0 || !querySnapshot.metadata.fromCache)) {
-                            isApplyingRemote = true;
-                            window.appState[tbl.stateKey] = remoteList;
-                            try {
-                                localStorage.setItem(`shamsi_${tbl.stateKey === 'savedProjects' ? 'projects' : tbl.stateKey}_v1`, JSON.stringify(remoteList));
-                            } catch (e) {}
-                            tbl.onSync();
-                            isApplyingRemote = false;
+                    // Mirror locally for instant offline support
+                    ShamsiDB.save({
+                        tables: {
+                            users: window.appState.users,
+                            packages: window.appState.packages,
+                            shops: window.appState.shops,
+                            faults: window.appState.faults,
+                            inverters: window.appState.inverters,
+                            projects: window.appState.savedProjects
                         }
-                    }, (err) => {
-                        console.warn('Firestore snapshot warning:', tbl.name, err);
                     });
+                    if (typeof window.refreshAllViewsFromCloud === 'function') {
+                        window.refreshAllViewsFromCloud();
+                    }
                 }
+                setCloudStatusUI('online', 'متصل بـ Cloudflare D1');
+                return true;
+            } catch (err) {
+                console.error('Cloudflare D1 pull error:', err);
+                setCloudStatusUI('offline', 'تعذر الاتصال بـ Worker');
+                return false;
+            } finally {
+                _cfSyncInProgress = false;
+            }
+        };
 
-                // Expose full cloud push function to window so every save/edit/delete syncs automatically
-                window.pushAllTablesToCloud = async function () {
-                    if (isApplyingRemote || !auth.currentUser) return;
-                    setCloudStatusUI('syncing', 'جاري حفظ المزامنة...');
-                    try {
-                        for (const tbl of tablesConfig) {
-                            const currentArr = ensureIds(window.appState?.[tbl.stateKey] || [], tbl.prefix);
-                            window.appState[tbl.stateKey] = currentArr;
-                            const colRef = getPublicCol(tbl.name);
-                            const existingSnap = await getDocs(colRef);
-                            const activeIds = new Set(currentArr.map(x => x._docId));
+        window.pushAllTablesToCloud = async function () {
+            const cfg = resolveCloudflareConfig();
+            if (!cfg) return;
+            setCloudStatusUI('syncing', 'حفظ في D1...');
+            try {
+                const headers = { 'Content-Type': 'application/json' };
+                if (cfg.token) headers['Authorization'] = `Bearer ${cfg.token}`;
 
-                            // Delete removed records from cloud
-                            for (const docSnap of existingSnap.docs) {
-                                if (!activeIds.has(docSnap.id)) {
-                                    await deleteDoc(getPublicDoc(tbl.name, docSnap.id));
-                                }
-                            }
-
-                            // Upsert current records with order index
-                            for (let i = 0; i < currentArr.length; i++) {
-                                const payload = { ...currentArr[i], _order: i, updatedAt: new Date().toISOString() };
-                                await setDoc(getPublicDoc(tbl.name, payload._docId), payload);
-                            }
-                        }
-                        setCloudStatusUI('online', 'مزامنة سحابية نشطة');
-                    } catch (err) {
-                        console.error('Cloud sync push error:', err);
-                        setCloudStatusUI('offline', 'تعذرت المزامنة مؤقتاً');
+                const payload = {
+                    tables: {
+                        users: window.appState?.users || [],
+                        packages: window.appState?.packages || [],
+                        shops: window.appState?.shops || [],
+                        faults: window.appState?.faults || [],
+                        inverters: window.appState?.inverters || [],
+                        projects: window.appState?.savedProjects || []
                     }
                 };
-
-                setCloudStatusUI('online', 'مزامنة سحابية نشطة');
-            } catch (e) {
-                console.warn('Cloud init fallback to local:', e);
-                setCloudStatusUI('offline', 'وضع محلي (Offline)');
+                const res = await fetch(cfg.url, {
+                    method: 'POST',
+                    headers,
+                    body: JSON.stringify(payload)
+                });
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                setCloudStatusUI('online', 'متصل بـ Cloudflare D1');
+            } catch (err) {
+                console.error('Cloudflare D1 push error:', err);
+                setCloudStatusUI('offline', 'فشل الحفظ في D1');
             }
+        };
+
+        function initCloudflareD1Sync() {
+            try {
+                const saved = JSON.parse(localStorage.getItem('shamsi_cf_worker_config_v1') || 'null');
+                const urlInp = document.getElementById('cfWorkerUrlInput');
+                const tokInp = document.getElementById('cfWorkerTokenInput');
+                if (saved && urlInp) urlInp.value = saved.url || '';
+                if (saved && tokInp) tokInp.value = saved.token || '';
+            } catch (e) {}
+
+            const cfg = resolveCloudflareConfig();
+            if (!cfg) {
+                setCloudStatusUI('offline', 'وضع محلي (أضف رابط Worker في الإدارة)');
+                return;
+            }
+
+            window.pullAllTablesFromCloudflare(false);
+            clearInterval(_cfPollTimer);
+            // Auto-sync every 12 seconds across all connected devices
+            _cfPollTimer = setInterval(() => {
+                if (document.visibilityState === 'visible') {
+                    window.pullAllTablesFromCloudflare(true);
+                }
+            }, 12000);
         }
 
         window.addEventListener('DOMContentLoaded', () => {
-            setTimeout(initCloudDatabaseSync, 300);
+            setTimeout(initCloudflareD1Sync, 250);
         });
     </script>
 
@@ -4351,32 +4464,81 @@
             showToast('تم حذف المحل من الدليل');
         }
 
+        function saveCloudflareWorkerConfig() {
+            const url = (document.getElementById('cfWorkerUrlInput')?.value || '').trim().replace(/\/+$/, '');
+            const token = (document.getElementById('cfWorkerTokenInput')?.value || '').trim();
+            if (!url || !url.startsWith('http')) {
+                showToast('يرجى إدخال رابط Cloudflare Worker الصحيح (https://...)');
+                return;
+            }
+            localStorage.setItem('shamsi_cf_worker_config_v1', JSON.stringify({ url, token }));
+            showToast('تم حفظ رابط Worker! جاري الاتصال بـ Cloudflare D1...');
+            initCloudflareD1Sync();
+        }
+
+        async function syncNowWithCloudflare() {
+            const cfg = resolveCloudflareConfig();
+            if (!cfg) {
+                showToast('أدخل رابط Cloudflare Worker أولاً');
+                return;
+            }
+            await window.pushAllTablesToCloud();
+            await window.pullAllTablesFromCloudflare(false);
+            showToast('تمت مزامنة جميع الجداول مع Cloudflare D1 بنجاح');
+        }
+
+        function clearCloudflareWorkerConfig() {
+            localStorage.removeItem('shamsi_cf_worker_config_v1');
+            const urlInp = document.getElementById('cfWorkerUrlInput');
+            const tokInp = document.getElementById('cfWorkerTokenInput');
+            if (urlInp) urlInp.value = '';
+            if (tokInp) tokInp.value = '';
+            clearInterval(_cfPollTimer);
+            setCloudStatusUI('offline', 'وضع محلي (أضف رابط Worker في الإدارة)');
+            showToast('تم مسح إعدادات Cloudflare Worker');
+        }
+
+        function copyTextFromEl(elId) {
+            const el = document.getElementById(elId);
+            if (!el) return;
+            const ta = document.createElement('textarea');
+            ta.value = el.textContent;
+            document.body.appendChild(ta);
+            ta.select();
+            try { document.execCommand('copy'); showToast('تم النسخ إلى الحافظة بنجاح'); } catch (e) {}
+            document.body.removeChild(ta);
+        }
+
         // Expose state & renderers globally for real-time cloud listeners
         window.appState = appState;
-        window.renderUsersManagementTable = renderUsersManagementTable;
-        window.renderAdminPanel = renderAdminPanel;
-        window.renderHomePackages = renderHomePackages;
-        window.renderPackagesEditor = renderPackagesEditor;
-        window.renderDirectoryList = renderDirectoryList;
-        window.filterAndRenderFaults = filterAndRenderFaults;
-        window.renderInverterBrandMenu = renderInverterBrandMenu;
-        window.renderInverterGuide = renderInverterGuide;
-        window.renderSavedProjectsList = renderSavedProjectsList;
+        window.refreshAllViewsFromCloud = function () {
+            renderHomePackages();
+            renderInverterBrandMenu();
+            renderInverterGuide();
+            renderSavedProjectsList();
+            filterAndRenderFaults(false);
+            renderDirectoryList();
+            if (appState.role === 'admin') {
+                renderPackagesEditor();
+                renderUsersManagementTable();
+                renderAdminPanel();
+            }
+        };
 
-        // 11. App Initialization on Load
+        // 12. Initial Boot & Render on Window Load
         window.onload = function () {
             syncCalculatorControlsUI();
             renderAppliancesList();
             recalculateSolarRuntime();
             calculateFullSolarDesign();
-            renderSavedProjectsList();
             renderInverterBrandMenu();
             renderInverterGuide();
+            renderSavedProjectsList();
             renderHomePackages();
-            renderDirectoryList();
+            updateFaultQuotaUI();
             filterAndRenderFaults(false);
-            changeUserRole('free');
-            switchTab('home');
+            renderDirectoryList();
+            selectLoginTab('citizen');
         };
     </script>
 </body>
