@@ -5,7 +5,7 @@
   "description": "منصة الطاقة الشمسية وحاسبة وقت تشغيل البطاريات ومصمم المنظومات الهندسي وموسوعة الأعطال ودليل الورش",
   "lang": "ar",
   "dir": "rtl",
-  "start_url": "./index.html",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "display_override": [
@@ -44,17 +44,17 @@
     {
       "name": "حاسبة البطاريات",
       "short_name": "الحاسبة",
-      "url": "./index.html?tab=calculator"
+      "url": "./?tab=calculator"
     },
     {
       "name": "المصمم الهندسي PRO",
       "short_name": "التصميم",
-      "url": "./index.html?tab=design"
+      "url": "./?tab=design"
     },
     {
       "name": "موسوعة الأعطال",
       "short_name": "الأعطال",
-      "url": "./index.html?tab=faults"
+      "url": "./?tab=faults"
     }
   ]
 }
